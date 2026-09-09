@@ -84,31 +84,27 @@ checkpoints/phase16/arms/
 # checkpoints/phase17/<run-id>/ and is excluded for the same reason.
 checkpoints/phase17/
 
-# Phase 18 Gate G2 runtime artifacts (2026-09-02): the synthetic assay's
-# per-seed outcome receipts, telemetry, held-out utility arrays and the three
-# checkpoint objects, reproducible from the frozen contract by
-# `python scripts/phase18_g2_setup_parity.py --run --seed-index K`. The
-# results, binding ledger and per-seed summaries are tracked under
-# reports/phase18. The G1 artifacts live outside the repository and are untouched.
-artifacts/phase18/g2_setup_parity_v1/
+# Phase 18 Gate G2 runtime artifacts (2026-09-02; relocated 2026-09-09): the
+# synthetic assay's and the raw-actor confirmation's per-seed outcome receipts,
+# telemetry, held-out utility arrays and checkpoint objects, reproducible from
+# their frozen contracts by `python scripts/phase18_g2_setup_parity.py --run
+# --seed-index K` and `python scripts/phase18_g2_raw_confirmation.py --run
+# --seed-index K`. The bytes live on the external volume
+# (/Volumes/Brandon_Washington/stratego_phase18/artifacts); `artifacts/phase18`
+# is the symlink through which the paths recorded in accepted evidence still
+# resolve, so the pattern carries no trailing slash (a slash-terminated pattern
+# never matches a symlink). Results, binding ledgers and per-seed summaries are
+# tracked under reports/phase18.
+artifacts/phase18
 
-# Phase 18 Gate G2 raw-actor confirmation runtime artifacts (2026-09-02): the
-# bounded confirmation's per-seed outcome receipts, telemetry, held-out utility
-# arrays (raw and EMA) and the three checkpoint objects, reproducible from the
-# frozen contract by `python scripts/phase18_g2_raw_confirmation.py --run
-# --seed-index K`. Results, replay, binding and per-seed summaries are tracked
-# under reports/phase18.
-artifacts/phase18/g2_raw_confirmation_v1/
-
-# Phase 18 execution storage (policy: reports/phase18/phase18_execution_storage_policy_v1.md).
-# Two narrowly scoped paths only. The `output/` directory itself is deliberately
-# NOT ignored. Other existing ignore rules still apply inside it: in particular,
-# the global `*.pdf` rule above ignores PDFs unless they are force-added or a
-# narrow negation is adopted separately.
-#
-# Future detached execution worktrees (one directory per frozen source commit).
-output/phase18/worktrees/
-# Future untracked runtime artifacts: outcome receipts, telemetry, held-out
-# arrays and checkpoint objects, all reproducible from their frozen contracts.
-# The compact evidence that describes them stays tracked under reports/phase18.
-output/phase18/runtime/
+# Phase 18 execution storage (policy v2: reports/phase18/phase18_execution_storage_policy_v2.md,
+# superseding v1). Since the 2026-09-09 migration both paths are symlinks to
+# /Volumes/Brandon_Washington/stratego_phase18/{worktrees,runtime}, kept so the
+# absolute paths recorded in accepted G3 evidence still resolve; new runs
+# resolve their roots through data/phase18_runtime_root.txt and
+# data/phase18_worktree_root.txt instead (stratego/training/phase18_storage.py).
+# No trailing slash: a slash-terminated pattern never matches a symlink. The
+# `output/` directory itself is deliberately NOT ignored; the global `*.pdf`
+# rule above still applies inside it.
+output/phase18/worktrees
+output/phase18/runtime
