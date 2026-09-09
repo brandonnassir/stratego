@@ -84,6 +84,27 @@ class TestPlacement:
         assert st.check_runtime_root(tmp_path / "g3_pilot_v9")["usable"]
         assert not st.check_runtime_root(st.repository_root() / "output" / "phase18" / "g3_pilot_v9")["usable"]
 
+    def test_every_checkout_of_the_repository_counts_as_inside(self, tmp_path, monkeypatch):
+        """A run launched from an execution worktree must not be able to write into the
+        main checkout, or into another worktree, just because the module lives elsewhere."""
+        main, other = tmp_path / "main_checkout", tmp_path / "some_worktree"
+        monkeypatch.setattr(st, "_repository_trees", lambda: [main, other])
+        assert not st.check_runtime_root(main / "output" / "phase18" / "runtime_x")["usable"]
+        assert not st.check_runtime_root(other / "output" / "phase18" / "runtime_x")["usable"]
+        assert st.check_runtime_root(tmp_path / "elsewhere" / "runtime_x")["usable"]
+
+    def test_the_git_worktree_listing_includes_this_checkout(self):
+        trees = st._repository_trees()
+        assert st.repository_root().resolve() in trees
+        assert all(tree.is_absolute() for tree in trees)
+
+    def test_an_internal_root_is_recorded_as_off_the_volume_but_not_blocked(self, tmp_path):
+        report = st.check_runtime_root(tmp_path / "g3_pilot_v9")
+        assert report["usable"] and report["on_external_volume"] is False
+        assert report["warnings"] and "not on an external volume" in report["warnings"][0]
+        volume = st.check_runtime_root(Path("/Volumes/NotMountedPhase18/runtime"))
+        assert volume["on_external_volume"] is True and volume["warnings"] == []
+
 
 class TestIdentityRule:
     def test_a_path_is_never_an_identity(self):

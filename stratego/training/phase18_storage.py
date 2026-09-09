@@ -42,6 +42,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 from pathlib import Path
 
 #: The legacy repository default for runtime bytes (policy v1). Since the
@@ -149,13 +150,43 @@ def _volume_mount_point(path: Path) -> "Path | None":
     return Path(EXTERNAL_VOLUME_PREFIX + remainder)
 
 
-def _inside_repository(path: Path) -> bool:
-    """Whether `path` resolves inside the tracked tree (symlinks followed, so the
-    legacy `output/phase18/runtime` link to the volume resolves outside)."""
+def _repository_trees() -> list:
+    """Every checkout of this repository: the tree this module was imported from
+    plus every worktree git knows about (the main repository and the linked
+    execution worktrees), resolved. A run launched from a worktree must not be
+    able to write into the main checkout, or into another worktree, just because
+    that tree is not the one the module happens to live in."""
+    trees = [repository_root()]
     try:
-        return Path(path).resolve().is_relative_to(repository_root())
+        listing = subprocess.run(
+            ["git", "-C", str(repository_root()), "worktree", "list", "--porcelain"],
+            capture_output=True, text=True, timeout=15, check=False,
+        )
+        for line in listing.stdout.splitlines():
+            if line.startswith("worktree "):
+                trees.append(Path(line[len("worktree ") :]))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    resolved = []
+    for tree in trees:
+        try:
+            candidate = tree.resolve()
+        except (OSError, RuntimeError):
+            continue
+        if candidate not in resolved:
+            resolved.append(candidate)
+    return resolved
+
+
+def _inside_repository(path: Path) -> bool:
+    """Whether `path` resolves inside any checkout of the repository (symlinks
+    followed, so the legacy `output/phase18/runtime` link to the volume resolves
+    outside)."""
+    try:
+        target = Path(path).resolve()
     except (OSError, RuntimeError):
         return False
+    return any(target.is_relative_to(tree) for tree in _repository_trees())
 
 
 def check_runtime_root(path=None) -> dict:
@@ -186,6 +217,13 @@ def check_runtime_root(path=None) -> dict:
             "tracked tree; stop BLOCKED"
         )
 
+    warnings: list[str] = []
+    if mount is None:
+        warnings.append(
+            f"runtime root {target} is not on an external volume; the operator's rule "
+            "keeps every Phase 18 run byte on /Volumes/Brandon_Washington (recorded, not blocking)"
+        )
+
     existing = target
     while not existing.exists() and existing != existing.parent:
         existing = existing.parent
@@ -196,7 +234,9 @@ def check_runtime_root(path=None) -> dict:
         "description": description,
         "external_volume": str(mount) if mount is not None else None,
         "external_volume_mounted": None if mount is None else bool(mount.is_dir()),
+        "on_external_volume": mount is not None,
         "inside_repository": inside,
+        "warnings": warnings,
         "nearest_existing_ancestor": str(existing),
         "free_bytes": None if usage is None else int(usage.free),
         "total_bytes": None if usage is None else int(usage.total),
