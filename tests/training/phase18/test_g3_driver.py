@@ -318,3 +318,20 @@ def test_source_drift_is_relaxed_only_when_a_rebind_is_present(driver, tmp_path)
     # the contract check is never relaxed
     with pytest.raises(driver.G3Error, match="different contract"):
         driver.require_launch_binding(reports, contract_sha256="0" * 64, root=root, head="a" * 40, allow_source_drift=True)
+
+
+def test_the_runtime_root_follows_the_pointer_file_not_the_canonical_tree(driver, tmp_path):
+    """Storage policy v2 (2026-09-09): run bytes go where data/phase18_runtime_root.txt
+    points, the external volume, exactly as the Phase 9/10 roots do. v1's canonical-tree
+    rule is withdrawn; a root inside the repository tree is what is BLOCKED now."""
+    from stratego.training import phase18_storage as st
+
+    assert driver.RUNTIME_STORAGE_ROOT == st.default_runtime_root()
+    assert driver.RUNTIME_ROOT == st.default_runtime_root() / "g3_pilot_v1"
+    assert "stratego/training/phase18_storage.py" in driver.HARNESS_SOURCES
+    assert "tests/training/phase18/test_phase18_storage.py" in driver.TEST_FILES
+    assert driver.runtime_root_problems(tmp_path / "runtime" / "g3_pilot_v9") == []
+    inside = driver.runtime_root_problems(driver.REPOSITORY_ROOT / "output" / "phase18" / "scratch_runtime")
+    assert len(inside) == 1 and "inside the repository tree" in inside[0] and "BLOCKED" in inside[0]
+    unmounted = driver.runtime_root_problems(Path("/Volumes/NotMountedPhase18/runtime/g3_pilot_v9"))
+    assert len(unmounted) == 1 and "not mounted" in unmounted[0]

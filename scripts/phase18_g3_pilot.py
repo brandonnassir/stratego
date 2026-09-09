@@ -13,8 +13,9 @@ Stages, in order; each must finish before the next may start:
                         tree, every harness source and test digest, the contract digest
                         and the runtime root (`--runtime`, which every later stage must
                         name identically). Refuses a dirty tree, a non-empty runtime
-                        root, a runtime root that is not git-ignored under the canonical
-                        tree, and a verification record whose contract, source or test
+                        root, a runtime root inside the repository tree or on an unmounted
+                        external volume (storage policy v2), and a verification record
+                        whose contract, source or test
                         digests do not match the current files (stale evidence).
 * `--run --lineage L`   run one lineage; `--periods N` stops after N more periods;
                         `--resume` continues from the lineage's LATEST COMPLETE, VERIFIED
@@ -88,6 +89,7 @@ from stratego.training.phase18.g3_contract import (  # noqa: E402
 )
 from stratego.training.phase18.setup_contract import file_sha256, json_document_digest  # noqa: E402
 from stratego.training.warmstart_trainer import WarmstartTrainConfig  # noqa: E402
+from stratego.training import phase18_storage  # noqa: E402
 
 RUN_ID = "G3-PILOT-2026-A"
 GATE = "G3"
@@ -97,10 +99,15 @@ WORK_PACKAGE = "phase18_setup_integrated_warmstart"
 NAMESPACE = f"phase18_g3_pilot_v1:{G3_DESIGN_COMMIT}"
 WINNING_CANDIDATE_ID = "ws_pilot_lr1e-3_balanced"
 
-#: Storage policy (reports/phase18/phase18_execution_storage_policy_v1.md).
+#: Storage policy v2 (reports/phase18/phase18_execution_storage_policy_v2.md, 2026-09-09):
+#: the runtime root resolves through `data/phase18_runtime_root.txt` exactly as the
+#: Phase 9/10 roots do (environment override, pointer file, repository default). v1's
+#: "beneath the canonical tree" rule is withdrawn: a runtime root that resolves inside
+#: the repository tree is now what is BLOCKED (`phase18_storage.check_runtime_root`).
 CANONICAL_ROOT = Path("/Users/brandonwashington/Dev/Github/stratego/gpt_agent")
-RUNTIME_RELATIVE = Path("output/phase18/runtime/g3_pilot_v1")
-RUNTIME_ROOT = CANONICAL_ROOT / RUNTIME_RELATIVE
+RUNTIME_STORAGE_ROOT = phase18_storage.default_runtime_root()
+RUNTIME_RELATIVE = Path("g3_pilot_v1")  # the run directory beneath the storage root
+RUNTIME_ROOT = RUNTIME_STORAGE_ROOT / RUNTIME_RELATIVE
 REPORTS_RELATIVE = Path("reports/phase18/g3_pilot")
 
 CONTRACT_NAME = "phase18_g3_pilot_contract_v1.json"
@@ -119,6 +126,7 @@ AUTHORIZATION_FILES = (
 
 HARNESS_SOURCES = (
     "scripts/phase18_g3_pilot.py",
+    "stratego/training/phase18_storage.py",
     "stratego/training/phase18/__init__.py",
     "stratego/training/phase18/g3_contract.py",
     "stratego/training/phase18/g3_buffer_state.py",
@@ -156,6 +164,7 @@ TEST_FILES = (
     "tests/training/phase18/test_g3_c1_mixture.py",
     "tests/training/phase18/test_g3_pilot.py",
     "tests/training/phase18/test_g3_driver.py",
+    "tests/training/phase18/test_phase18_storage.py",
     "tests/evaluation/phase18/test_g3_evaluation.py",
 )
 
@@ -367,6 +376,12 @@ def require_runtime_binding(launch: dict, runtime: Path) -> None:
         raise G3Error("BLOCKED: " + "; ".join(problems))
 
 
+def runtime_root_problems(runtime: Path) -> list:
+    """Why `runtime` may not receive run bytes (storage policy v2): it names an
+    unmounted external volume, or it resolves inside the repository tree."""
+    return list(phase18_storage.check_runtime_root(Path(runtime).resolve())["blocked"])
+
+
 
 # ---------------------------------------------------------------------------
 # The production configuration
@@ -488,7 +503,13 @@ def stage_freeze(reports: Path, *, c1_device: str) -> dict:
             "G9": "finite losses, valid files: non-finite events = 0; every bundle reloads and verifies",
             "G10": "clean committed deliverable: no protected or sealed artifact modified",
         },
-        "runtime": {"root_absolute": str(RUNTIME_ROOT), "root_relative": str(RUNTIME_RELATIVE)},
+        "runtime": {
+            "root_absolute": str(RUNTIME_ROOT),
+            "root_relative": str(RUNTIME_RELATIVE),
+            "storage_root": str(RUNTIME_STORAGE_ROOT),
+            "storage_source": phase18_storage.describe_runtime_root()["source"],
+            "storage_policy": "phase18_execution_storage_policy_v2",
+        },
         "seconds": round(time.perf_counter() - started, 3),
     }
     write_json(reports / CONTRACT_NAME, contract)
@@ -635,13 +656,11 @@ def stage_launch_manifest(reports: Path, *, source_commit: str, runtime: Path = 
     if stale:
         raise G3Error("BLOCKED: " + "; ".join(stale))
     runtime = Path(runtime).resolve()
-    try:
-        runtime_relative = runtime.relative_to(CANONICAL_ROOT)
-    except ValueError:
-        raise G3Error(f"BLOCKED: the runtime root {runtime} is not under the canonical tree {CANONICAL_ROOT} (storage policy)") from None
-    ignored = subprocess.run(["git", "check-ignore", "-q", str(runtime_relative / "probe")], cwd=CANONICAL_ROOT, capture_output=True).returncode == 0
-    if not ignored:
-        raise G3Error(f"BLOCKED: {runtime_relative} is not git-ignored in the canonical tree")
+    problems = runtime_root_problems(runtime)
+    if problems:
+        raise G3Error("BLOCKED: " + "; ".join(problems))
+    storage = phase18_storage.check_runtime_root(runtime)
+    storage_root = RUNTIME_STORAGE_ROOT.resolve()
     if runtime.exists() and any(runtime.iterdir()):
         raise G3Error(f"BLOCKED: the runtime root {runtime} already exists and is not empty")
     manifest = {
@@ -660,7 +679,15 @@ def stage_launch_manifest(reports: Path, *, source_commit: str, runtime: Path = 
             "worktree_porcelain_empty": True,
             "canonical_tree": str(CANONICAL_ROOT),
         },
-        "runtime": {"root_absolute": str(runtime), "root_relative": str(runtime_relative), "git_ignored": ignored},
+        "runtime": {
+            "root_absolute": str(runtime),
+            "root_relative": str(runtime.relative_to(storage_root)) if runtime.is_relative_to(storage_root) else None,
+            "storage_root": str(storage_root),
+            "storage_source": storage["description"]["source"],
+            "external_volume": storage["external_volume"],
+            "inside_repository": storage["inside_repository"],
+            "storage_policy": "phase18_execution_storage_policy_v2",
+        },
         "contract_sha256": contract_sha,
         "verification_sha256": file_sha256(verification_path),
         "verification_binding": "the verification record's contract, source and test digests were re-checked against the current files at manifest time",
