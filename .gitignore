@@ -8,7 +8,7 @@ data/warmstart/
 data/stratego_phase8/
 # Phase 6b soak shards and worker state: production bytes, not report
 # attachments. Compact Phase 6b reports stay tracked under reports/phase_6_data.
-data/stratego_phase6b/
+data/stratego_phase6b
 .phase6b_final_state/
 # Local leftovers that must not appear as GitHub Desktop "changes".
 stratego_project_docs 2/
@@ -27,18 +27,18 @@ data/phase9/
 # Phase 10 Agent 1 harness stage dumps and later production selector/utility
 # bytes: reproducible from the frozen phase10 contract; compact
 # manifests/digests are tracked in reports/phase_10_data.
-checkpoints/phase10/
+checkpoints/phase10
 data/phase10/
 # Phase 10b fine-tuning checkpoints and rollout shards.
-checkpoints/phase10b/
+checkpoints/phase10b
 data/phase10b/
 # Draft patch files are working material, not sealed artifacts.
 *.patch
 # Phase 11 harness stage dumps and any later belief-validation working state:
 # reproducible from the frozen phase11 contract; compact manifests/digests
 # are tracked in reports/phase_11_data.
-checkpoints/phase11/
-data/phase11/
+checkpoints/phase11
+data/phase11
 # Phase 11B engineering-sprint bytes: the common belief corpus, the frozen
 # C1 feature caches and the candidate checkpoints. Reproducible from the
 # Phase 11B contract by `python scripts/run_phase11b_agent01.py --full`, plus
@@ -64,11 +64,11 @@ __pycache__/
 # Phase 13 Agent 3 rehearsal hot checkpoints: working bytes of a reliability
 # rehearsal, reproducible from `scripts/run_phase13_agent03.py`; the evidence
 # that describes them is tracked under reports/phase13/agent03_evidence.
-checkpoints/phase13_rehearsal/
+checkpoints/phase13_rehearsal
 # Phase 14 hot resume checkpoints: a bounded ring of ~10 MB working files on
 # internal disk, rewritten every 15 minutes for 168 hours. The durable evidence
 # lives on the external volume and in reports/phase13.
-checkpoints/phase14/
+checkpoints/phase14
 # Phase 17 integration baseline (2026-08-27): the Phase 15/16 production bytes
 # are reproducible working data, not deliverables, and are excluded on the same
 # terms as phases 8-14 above. ~22.44 GiB. The compact Phase 16 candidate JSONs at
@@ -96,6 +96,17 @@ checkpoints/phase17/
 # never matches a symlink). Results, binding ledgers and per-seed summaries are
 # tracked under reports/phase18.
 artifacts/phase18
+
+# Storage note (2026-09-09): the bulky reproducible bytes beneath checkpoints/ and
+# data/ (Phase 17's joint-checkpoint ring, the Phase 6b soak shards, the Phase 15
+# and 11b feature caches and corpora, the Phase 9 learner checkpoints, the Phase
+# 10-14 remnants) live on the external volume under
+# /Volumes/Brandon_Washington/stratego_gpt_agent_checkpoints_data/ mirroring the
+# repository layout, with a symlink left at every old path; see
+# reports/storage_migration_2026-09-09_checkpoints_data/. Patterns whose target is
+# now a symlink carry no trailing slash (a slash-terminated pattern never matches a
+# symlink); the binding models, corpora and candidate records stay on the internal
+# disk so nothing current needs the volume mounted.
 
 # Phase 18 execution storage (policy v2: reports/phase18/phase18_execution_storage_policy_v2.md,
 # superseding v1). Since the 2026-09-09 migration both paths are symlinks to

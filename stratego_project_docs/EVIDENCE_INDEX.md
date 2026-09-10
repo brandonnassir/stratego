@@ -188,6 +188,14 @@ The load-bearing ones:
   `runtime` and `worktrees`; resolved by `stratego/training/phase18_storage.py`.
   `output/phase18/{runtime,worktrees}` and `artifacts/phase18` are symlinks to
   that volume so the absolute paths recorded in Phase 18 evidence still resolve.
+- **`/Volumes/Brandon_Washington/stratego_gpt_agent_checkpoints_data/`** — since
+  2026-09-09 the bulky reproducible or closed-phase bytes beneath `checkpoints/`
+  and `data/` (the Phase 17 joint-checkpoint ring, the Phase 6b soak shards, the
+  Phase 15 and 11b feature caches and corpora, the Phase 9 learner checkpoints,
+  the Phase 10-14 remnants) live here, mirroring the repository layout, with a
+  symlink at every old path; the binding models, corpora and candidate records
+  stay on the internal disk. Record:
+  `reports/storage_migration_2026-09-09_checkpoints_data/`.
 - `monitoring/README.md`, `PHASE_14_RUNBOOK.md` — operational docs with the
   volume path baked in.
 
