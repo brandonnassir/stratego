@@ -71,9 +71,22 @@ output/phase18/runtime              the repository default — legacy, a symlink
    locations: 58 references in 34 tracked files for the four G1/G2 worktrees and
    219 references in 61 tracked files on `phase18/g3-stage6b-harness` for
    `output/phase18/runtime` and `output/phase18/worktrees`. None of that evidence
-   is retro-edited. Each old location is a symlink to the new one, so every
-   recorded path, and every `Path(...).resolve()` comparison the G3 driver makes,
-   still lands on the same bytes.
+   is retro-edited. Each old location beneath the repository
+   (`output/phase18/{runtime,worktrees}`, `artifacts/phase18`) is a symlink to
+   the new one, so every recorded path there, and every `Path(...).resolve()`
+   comparison the G3 driver makes, still lands on the same bytes.
+   **Amendment 2026-09-10 (operator request):** the four symlinks that stood
+   *beside* the repository at `…/stratego/gpt_agent_phase18_{g1_exec,
+   g1_confirm_exec,g2_exec,g2_raw_exec}` were removed so that nothing of the
+   project sits outside `gpt_agent/`. Those 58 recorded absolute paths no longer
+   resolve on this machine; the translation is mechanical — replace
+   `…/stratego/gpt_agent_phase18_<name>` with
+   `/Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_<name>`,
+   also reachable as `gpt_agent/output/phase18/worktrees/gpt_agent_phase18_<name>` —
+   and the migration record carries the map. Nothing operational used the
+   sibling paths: the two G2 scripts only stamp them into closed manifests and
+   compare them at a launch-manifest stage that already resolved through the
+   link to the volume path.
 
 ## The 2026-09-09 archival migration
 
