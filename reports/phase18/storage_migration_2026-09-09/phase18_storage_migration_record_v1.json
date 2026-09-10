@@ -56,7 +56,7 @@
    "set": "wt_gpt_agent_phase18_g1_exec",
    "old_path": "/Users/brandonwashington/Dev/Github/stratego/gpt_agent_phase18_g1_exec",
    "new_path": "/Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g1_exec",
-   "old_path_now": "symlink -> /Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g1_exec",
+   "old_path_now": "symlink removed 2026-09-10 at the operator's request (nothing of the project may sit beside gpt_agent); the recorded old_path no longer resolves \u2014 translate to new_path, also reachable as /Users/brandonwashington/Dev/Github/stratego/gpt_agent/output/phase18/worktrees/gpt_agent_phase18_g1_exec",
    "internal_original_moved_to": "/Users/brandonwashington/.Trash/stratego_phase18_migration_20260909/worktrees/gpt_agent_phase18_g1_exec",
    "files": 2058,
    "bytes": 317355091,
@@ -75,7 +75,7 @@
    "set": "wt_gpt_agent_phase18_g1_confirm_exec",
    "old_path": "/Users/brandonwashington/Dev/Github/stratego/gpt_agent_phase18_g1_confirm_exec",
    "new_path": "/Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g1_confirm_exec",
-   "old_path_now": "symlink -> /Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g1_confirm_exec",
+   "old_path_now": "symlink removed 2026-09-10 at the operator's request (nothing of the project may sit beside gpt_agent); the recorded old_path no longer resolves \u2014 translate to new_path, also reachable as /Users/brandonwashington/Dev/Github/stratego/gpt_agent/output/phase18/worktrees/gpt_agent_phase18_g1_confirm_exec",
    "internal_original_moved_to": "/Users/brandonwashington/.Trash/stratego_phase18_migration_20260909/worktrees/gpt_agent_phase18_g1_confirm_exec",
    "files": 1466,
    "bytes": 174169597,
@@ -94,7 +94,7 @@
    "set": "wt_gpt_agent_phase18_g2_exec",
    "old_path": "/Users/brandonwashington/Dev/Github/stratego/gpt_agent_phase18_g2_exec",
    "new_path": "/Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g2_exec",
-   "old_path_now": "symlink -> /Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g2_exec",
+   "old_path_now": "symlink removed 2026-09-10 at the operator's request (nothing of the project may sit beside gpt_agent); the recorded old_path no longer resolves \u2014 translate to new_path, also reachable as /Users/brandonwashington/Dev/Github/stratego/gpt_agent/output/phase18/worktrees/gpt_agent_phase18_g2_exec",
    "internal_original_moved_to": "/Users/brandonwashington/.Trash/stratego_phase18_migration_20260909/worktrees/gpt_agent_phase18_g2_exec",
    "files": 1516,
    "bytes": 200215316,
@@ -113,7 +113,7 @@
    "set": "wt_gpt_agent_phase18_g2_raw_exec",
    "old_path": "/Users/brandonwashington/Dev/Github/stratego/gpt_agent_phase18_g2_raw_exec",
    "new_path": "/Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g2_raw_exec",
-   "old_path_now": "symlink -> /Volumes/Brandon_Washington/stratego_phase18/worktrees/gpt_agent_phase18_g2_raw_exec",
+   "old_path_now": "symlink removed 2026-09-10 at the operator's request (nothing of the project may sit beside gpt_agent); the recorded old_path no longer resolves \u2014 translate to new_path, also reachable as /Users/brandonwashington/Dev/Github/stratego/gpt_agent/output/phase18/worktrees/gpt_agent_phase18_g2_raw_exec",
    "internal_original_moved_to": "/Users/brandonwashington/.Trash/stratego_phase18_migration_20260909/worktrees/gpt_agent_phase18_g2_raw_exec",
    "files": 1536,
    "bytes": 200608121,
@@ -372,5 +372,14 @@
   ],
   "note": "the three ignore entries carry no trailing slash because the paths are symlinks"
  },
- "cutover_log": "/Volumes/Brandon_Washington/stratego_phase18/migration_2026-09-09/cutover.log"
+ "cutover_log": "/Volumes/Brandon_Washington/stratego_phase18/migration_2026-09-09/cutover.log",
+ "amendments": [
+  {
+   "date": "2026-09-10",
+   "change": "removed the four sibling symlinks beside the repository (gpt_agent_phase18_g1_exec, _g1_confirm_exec, _g2_exec, _g2_raw_exec)",
+   "why": "operator request: nothing of the project should sit outside gpt_agent/",
+   "effect": "58 recorded absolute paths in 34 tracked files no longer resolve on this machine; the old-to-new map in this record is the translation; the worktrees themselves are unchanged, registered and locked on the volume",
+   "operational_impact": "none: scripts/phase18_g2_setup_parity.py and scripts/phase18_g2_raw_confirmation.py only record the sibling path in closed manifests and compare it at a launch-manifest stage that already resolved through the link"
+  }
+ ]
 }
