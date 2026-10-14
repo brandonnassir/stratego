@@ -1,0 +1,321 @@
+{
+ "run": "two_rules",
+ "written_utc": "2026-10-14T19:06:43Z",
+ "games_file": "/Volumes/Brandon_Washington/stratego_phase19/two_rules/games.jsonl",
+ "games_file_sha256": "ac3ec003a6bd131ae9fbc6092348eab3dfc111fee4be01f540b6219d14456172",
+ "phase8_export": "checkpoints/phase8/agent07/warmstart_eval.pt",
+ "phase8_export_sha256": "cc018c08a40fe178d6f16a5d13f92a2c5fbe33206f91929578cab6d6183f4a1f",
+ "phase8_state_dict_digest": "65492b5a151691fd0da97a586ecf4320d8319fc2f16e25901a35e02dc8d5fc8d",
+ "boards": 1000,
+ "boards_digest": "34661f971c37844261a8e3068fd94b03dd7ef206b8592e6620a15c4e860700fa",
+ "rules": {
+  "old": "stratego_project_v1, battleless 200, cap 4000",
+  "new": "stratego_project_v2, battleless 200, cap 4000, two-square + chasing"
+ },
+ "bots": [
+  "basic_heuristic",
+  "tactical_rule_based",
+  "strategic_rule_based",
+  "stress_scout_rush",
+  "stress_miner_rush",
+  "stress_draw_seeker",
+  "stress_berserker",
+  "stress_information_miser",
+  "stress_chaos"
+ ],
+ "results": {
+  "phase8_vs_phase8": {
+   "old": {
+    "games": 1000,
+    "results": {
+     "blue_win": 491,
+     "red_win": 506,
+     "draw": 3
+    },
+    "terminal_reasons": {
+     "opponent_no_legal_move": 88,
+     "flag_capture": 909,
+     "battleless_move_limit_draw": 3
+    },
+    "draw_rate": 0.003,
+    "move_limit_draw_rate": 0.003,
+    "mean_plies": 178.8,
+    "median_plies": 184.0,
+    "stranded_by_rules": {},
+    "phase8_side": {
+     "decisions": 178759,
+     "per_1000_decisions": {
+      "vetoed_two_square": 0.0,
+      "vetoed_chasing": 0.0,
+      "restricted_two_square": 0.0,
+      "restricted_chasing": 0.0,
+      "would_break_two_square": 0.75,
+      "would_break_chasing": 0.0
+     },
+     "games_with_a_veto": 0
+    }
+   },
+   "new": {
+    "games": 1000,
+    "results": {
+     "red_win": 504,
+     "blue_win": 492,
+     "draw": 4
+    },
+    "terminal_reasons": {
+     "flag_capture": 909,
+     "opponent_no_legal_move": 87,
+     "battleless_move_limit_draw": 4
+    },
+    "draw_rate": 0.004,
+    "move_limit_draw_rate": 0.004,
+    "mean_plies": 178.5,
+    "median_plies": 183.0,
+    "stranded_by_rules": {
+     "red": 1
+    },
+    "phase8_side": {
+     "decisions": 178522,
+     "per_1000_decisions": {
+      "vetoed_two_square": 0.448,
+      "vetoed_chasing": 0.0,
+      "restricted_two_square": 1.104,
+      "restricted_chasing": 0.0,
+      "would_break_two_square": 0.0,
+      "would_break_chasing": 0.0
+     },
+     "games_with_a_veto": 50
+    }
+   },
+   "new_minus_old": {
+    "draw_rate": {
+     "boards": 1000,
+     "difference": 0.001,
+     "ci95": [
+      -0.001,
+      0.003
+     ]
+    },
+    "plies": {
+     "boards": 1000,
+     "difference": -0.237,
+     "ci95": [
+      -1.2867,
+      0.8127
+     ]
+    }
+   }
+  },
+  "phase8_vs_bots": {
+   "old": {
+    "games": 2000,
+    "results": {
+     "red_win": 901,
+     "blue_win": 969,
+     "draw": 130
+    },
+    "terminal_reasons": {
+     "flag_capture": 1693,
+     "opponent_no_legal_move": 177,
+     "battleless_move_limit_draw": 130
+    },
+    "draw_rate": 0.065,
+    "move_limit_draw_rate": 0.065,
+    "mean_plies": 226.9,
+    "median_plies": 205.0,
+    "stranded_by_rules": {},
+    "phase8_side": {
+     "decisions": 227175,
+     "per_1000_decisions": {
+      "vetoed_two_square": 0.0,
+      "vetoed_chasing": 0.0,
+      "restricted_two_square": 0.0,
+      "restricted_chasing": 0.0,
+      "would_break_two_square": 2.804,
+      "would_break_chasing": 0.0
+     },
+     "games_with_a_veto": 0
+    },
+    "phase8_score": 0.7085,
+    "opponent_side": {
+     "decisions": 226723,
+     "per_1000_decisions": {
+      "vetoed_two_square": 0.0,
+      "vetoed_chasing": 0.0,
+      "restricted_two_square": 0.0,
+      "restricted_chasing": 0.0,
+      "would_break_two_square": 89.66,
+      "would_break_chasing": 0.013
+     },
+     "games_with_a_veto": 0
+    },
+    "by_bot": {
+     "basic_heuristic": {
+      "games": 224,
+      "phase8_score": 0.5915,
+      "draw_rate": 0.0045
+     },
+     "strategic_rule_based": {
+      "games": 222,
+      "phase8_score": 0.4369,
+      "draw_rate": 0.0
+     },
+     "stress_berserker": {
+      "games": 222,
+      "phase8_score": 0.7162,
+      "draw_rate": 0.0
+     },
+     "stress_chaos": {
+      "games": 222,
+      "phase8_score": 0.9009,
+      "draw_rate": 0.0
+     },
+     "stress_draw_seeker": {
+      "games": 222,
+      "phase8_score": 0.9459,
+      "draw_rate": 0.1081
+     },
+     "stress_information_miser": {
+      "games": 222,
+      "phase8_score": 0.991,
+      "draw_rate": 0.018
+     },
+     "stress_miner_rush": {
+      "games": 222,
+      "phase8_score": 0.6914,
+      "draw_rate": 0.2387
+     },
+     "stress_scout_rush": {
+      "games": 222,
+      "phase8_score": 0.6532,
+      "draw_rate": 0.2162
+     },
+     "tactical_rule_based": {
+      "games": 222,
+      "phase8_score": 0.4505,
+      "draw_rate": 0.0
+     }
+    }
+   },
+   "new": {
+    "games": 2000,
+    "results": {
+     "blue_win": 987,
+     "red_win": 919,
+     "draw": 94
+    },
+    "terminal_reasons": {
+     "flag_capture": 1719,
+     "opponent_no_legal_move": 187,
+     "battleless_move_limit_draw": 94
+    },
+    "draw_rate": 0.047,
+    "move_limit_draw_rate": 0.047,
+    "mean_plies": 220.4,
+    "median_plies": 204.0,
+    "stranded_by_rules": {
+     "red": 2
+    },
+    "phase8_side": {
+     "decisions": 220579,
+     "per_1000_decisions": {
+      "vetoed_two_square": 0.512,
+      "vetoed_chasing": 0.0,
+      "restricted_two_square": 1.433,
+      "restricted_chasing": 0.0,
+      "would_break_two_square": 0.0,
+      "would_break_chasing": 0.0
+     },
+     "games_with_a_veto": 71
+    },
+    "phase8_score": 0.7085,
+    "opponent_side": {
+     "decisions": 220142,
+     "per_1000_decisions": {
+      "vetoed_two_square": 0.0,
+      "vetoed_chasing": 0.0,
+      "restricted_two_square": 17.87,
+      "restricted_chasing": 0.064,
+      "would_break_two_square": 0.0,
+      "would_break_chasing": 0.0
+     },
+     "games_with_a_veto": 0
+    },
+    "by_bot": {
+     "basic_heuristic": {
+      "games": 224,
+      "phase8_score": 0.5915,
+      "draw_rate": 0.0045
+     },
+     "strategic_rule_based": {
+      "games": 222,
+      "phase8_score": 0.4324,
+      "draw_rate": 0.0
+     },
+     "stress_berserker": {
+      "games": 222,
+      "phase8_score": 0.7207,
+      "draw_rate": 0.0
+     },
+     "stress_chaos": {
+      "games": 222,
+      "phase8_score": 0.9009,
+      "draw_rate": 0.009
+     },
+     "stress_draw_seeker": {
+      "games": 222,
+      "phase8_score": 0.9707,
+      "draw_rate": 0.0586
+     },
+     "stress_information_miser": {
+      "games": 222,
+      "phase8_score": 0.9865,
+      "draw_rate": 0.027
+     },
+     "stress_miner_rush": {
+      "games": 222,
+      "phase8_score": 0.6712,
+      "draw_rate": 0.1441
+     },
+     "stress_scout_rush": {
+      "games": 222,
+      "phase8_score": 0.6532,
+      "draw_rate": 0.1802
+     },
+     "tactical_rule_based": {
+      "games": 222,
+      "phase8_score": 0.4505,
+      "draw_rate": 0.0
+     }
+    }
+   },
+   "new_minus_old": {
+    "draw_rate": {
+     "boards": 1000,
+     "difference": -0.018,
+     "ci95": [
+      -0.0281,
+      -0.0079
+     ]
+    },
+    "plies": {
+     "boards": 1000,
+     "difference": -6.5885,
+     "ci95": [
+      -10.5274,
+      -2.6496
+     ]
+    },
+    "phase8_score": {
+     "boards": 1000,
+     "difference": 0.0,
+     "ci95": [
+      -0.0095,
+      0.0095
+     ]
+    }
+   }
+  }
+ },
+ "wall_minutes_this_session": 2.4
+}

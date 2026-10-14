@@ -469,6 +469,15 @@ Distinct from §12. This is the work actually executed under the number 17.
 
 ## 14. Phase 18 — Setup-integrated Phase 8 warmstart  ·  IN PROGRESS
 
+> **Note added 2026-10-14, at the start of Phase 19.** This section is out of
+> date. Gate G3 was run and **failed** on 2026-09-04: candidate minus control
+> +0.003 effective win rate, 95% interval [−0.017, +0.023], against a +0.05
+> margin, with every fairness check passing. The result is recorded at commit
+> `6c35c0d` on branch `phase18/g3-stage6b-harness` (`reports/phase18/g3_pilot/`),
+> followed by eight informal operator addenda (`reports/phase18/addenda/`). This
+> section was never updated afterwards and is left as written. Phase 19 work is
+> logged in `reports/phase19/LOG.md`.
+
 - **Purpose:** produce a fresh Phase 8 C1 warmstart whose policy/value/belief
   learner is integrated with a *beneficial* learned setup policy, correcting the
   five Phase 17 method defects and returning to the Phase 8 supervised
