@@ -66,6 +66,12 @@ def create_snapshot(state: GameState, include_history: bool = False) -> dict:
             (key[0], key[1]) + event.as_tuple() for key, event in state.behavior_memory.items()
         ),
     }
+    if state.rules.continuous_chasing_rule_enabled:
+        # `stratego_project_v2` only; a v1 snapshot is unchanged.
+        snapshot["chase_positions"] = tuple(
+            None if seen is None else tuple(sorted(seen)) for seen in state.chase_positions
+        )
+        snapshot["chase_last_threat"] = tuple(state.chase_last_threat)
     if include_history:
         snapshot["events"] = tuple(json.dumps(event, sort_keys=True) for event in state.events)
         snapshot["action_history"] = tuple(state.action_history)
@@ -133,6 +139,13 @@ def restore_snapshot(snapshot: dict) -> GameState:
         active_threat_relations=list(snapshot["active_threat_relations"]),
         behavior_memory=behavior_memory,
     )
+    if "chase_positions" in snapshot:
+        state.chase_positions = [
+            None if seen is None else frozenset(seen) for seen in snapshot["chase_positions"]
+        ]
+        state.chase_last_threat = [
+            None if last is None else tuple(last) for last in snapshot["chase_last_threat"]
+        ]
     if "events" in snapshot:
         state.events = [json.loads(text) for text in snapshot["events"]]
     if "action_history" in snapshot:

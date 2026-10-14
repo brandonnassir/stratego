@@ -22,6 +22,7 @@ from .constants import (
     PLAYER_NAMES,
     REPLAY_VERSION,
     RulesConfig,
+    repetition_rules_enabled_for,
 )
 from .setup import deserialize_setup, serialize_setup
 from .state import GameState, create_game
@@ -60,12 +61,19 @@ class ReplayRecord:
 
 
 def rules_from_record(record: ReplayRecord) -> RulesConfig:
-    """Rebuild the exact rules configuration a record was played under."""
+    """Rebuild the exact rules configuration a record was played under.
+
+    The record stores only the rules identity; the two repetition-rule flags
+    follow from it (`stratego_project_v2` has both on, v1 neither).
+    """
+    repetition = repetition_rules_enabled_for(record.rules_version)
     return RulesConfig(
         rules_version=record.rules_version,
         first_player=PLAYER_BY_NAME[record.first_player],
         battleless_move_limit=record.battleless_move_limit,
         absolute_move_limit=record.absolute_move_limit,
+        two_square_rule_enabled=repetition,
+        continuous_chasing_rule_enabled=repetition,
         context=record.rules_context,
     )
 

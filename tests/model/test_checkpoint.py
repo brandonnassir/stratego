@@ -161,7 +161,7 @@ def test_a_nonsense_format_version_is_refused():
 @pytest.mark.parametrize(
     "field, wrong",
     [
-        ("rules_version", "stratego_project_v2"),
+        ("rules_version", "stratego_project_v3"),  # no such rules identity
         ("observation_version", "observation_v2_127ch"),  # the superseded one
         ("observation_version", "observation_v3_200ch"),
         ("action_encoding_version", "source_destination_10000_v2"),
@@ -413,3 +413,10 @@ def test_a_v2_file_loads_and_reports_both_frames(tmp_path, model):
     assert metadata["model_contract_version"] == "model_contract_v2"
     assert metadata["policy_action_frame"] == "perspective_normalized_squares"
     assert metadata["engine_action_frame"] == "absolute_engine_squares"
+
+
+def test_a_model_trained_under_the_phase_19_rules_loads():
+    """`stratego_project_v2` adds the repetition rules; the model contract is the same."""
+    payload = _payload()
+    payload["rules_version"] = "stratego_project_v2"
+    validate_checkpoint_payload(payload)

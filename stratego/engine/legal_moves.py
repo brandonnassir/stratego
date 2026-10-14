@@ -7,8 +7,12 @@ Specification sources:
 - `04_engine_validation_plan.md` sections 4, 5, 6, 13
 
 The no-battle and absolute-move limits are *termination* rules. They never
-restrict which moves are legal, and the two-square and continuous-chasing rules
-are not implemented at all, so nothing in this module inspects move history.
+restrict which moves are legal.
+
+Under `stratego_project_v1` legality is pure movement geometry and nothing here
+inspects move history. Under `stratego_project_v2` the two repetition rules of
+`repetition_rules.py` additionally remove moves for the player about to move;
+they never remove an attack.
 """
 
 import numpy as np
@@ -16,14 +20,50 @@ import numpy as np
 from .actions import encode_action
 from .constants import ACTION_SPACE_SIZE, IMMOVABLE_TYPES, SCOUT
 from .coordinates import NEIGHBOURS, RAYS
+from .repetition_rules import repetition_vetoes
 from .state import GameState
 
 
+def _repetition_rules_on(state: GameState) -> bool:
+    rules = state.rules
+    return rules.two_square_rule_enabled or rules.continuous_chasing_rule_enabled
+
+
 def generate_actions_for_player(state: GameState, player: int) -> list[int]:
-    """All legal action identifiers for `player`, ignoring whose turn it is.
+    """All legal action identifiers for `player`.
+
+    For the acting player this is the legal-move list. For the other player it
+    is every move their pieces could physically make, because under
+    `stratego_project_v2` their repetition restrictions depend on the move that
+    has not been played yet. Under `stratego_project_v1` the two coincide.
 
     Returned in ascending order, which makes the list deterministic and lets it
     be compared directly against the mask.
+    """
+    if player == state.acting_player:
+        return actions_for_next_turn(state, player)
+    return physically_possible_actions(state, player)
+
+
+def actions_for_next_turn(state: GameState, player: int) -> list[int]:
+    """Legal actions for `player`, who is the acting player or about to be.
+
+    The terminal check calls this for the next mover before the turn passes to
+    them, which is why it does not read `state.acting_player`.
+    """
+    actions = physically_possible_actions(state, player)
+    if _repetition_rules_on(state) and actions:
+        two_square, chasing = repetition_vetoes(state, player, actions)
+        if two_square or chasing:
+            blocked = two_square | chasing
+            actions = [action for action in actions if action not in blocked]
+    return actions
+
+
+def physically_possible_actions(state: GameState, player: int) -> list[int]:
+    """Every move `player`'s pieces can make by movement geometry alone.
+
+    This is the complete legal-move list under `stratego_project_v1`.
     """
     board = state.board
     pieces = state.pieces
@@ -66,8 +106,16 @@ def generate_actions_for_player(state: GameState, player: int) -> list[int]:
 def has_legal_action(state: GameState, player: int) -> bool:
     """Whether `player` has at least one legal action, with early exit.
 
-    Used by the terminal-condition check, which only needs existence.
+    Agrees with :func:`generate_actions_for_player` for either player under
+    both rules identities.
     """
+    if _repetition_rules_on(state) and player == state.acting_player:
+        return bool(actions_for_next_turn(state, player))
+    return has_physical_action(state, player)
+
+
+def has_physical_action(state: GameState, player: int) -> bool:
+    """Whether any of `player`'s pieces can physically move, with early exit."""
     board = state.board
     pieces = state.pieces
 

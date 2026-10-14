@@ -24,6 +24,7 @@ from .behavior import (
 )
 from .combat import ATTACKER_WINS, BOTH_REMOVED, DEFENDER_WINS, resolve_combat
 from .constants import (
+    BEHAVIOR_EVADE,
     BOARD_COLUMNS,
     FLAG,
     NOT_TERMINAL,
@@ -43,8 +44,14 @@ from .events import (
     make_identity_reveal_event,
     make_move_event,
 )
-from .legal_moves import has_legal_action, legal_actions
+from .legal_moves import (
+    actions_for_next_turn,
+    has_legal_action,
+    has_physical_action,
+    legal_actions,
+)
 from .pieces import PieceRecord
+from .repetition_rules import update_chase_state
 from .state import GameState, RecentMove
 
 
@@ -188,6 +195,19 @@ def apply_action(
         )
     )
 
+    # ---- Step 12b: chase bookkeeping (stratego_project_v2 only) ----------
+    # Done before the terminal check so the next mover's legal moves, and
+    # therefore the mobility rule, already reflect this move.
+    if state.rules.continuous_chasing_rule_enabled:
+        update_chase_state(
+            state,
+            player,
+            mover_id,
+            source,
+            is_threat=bool(threat_relations),
+            is_evade=any(event.event_type == BEHAVIOR_EVADE for event in behavior_events),
+        )
+
     # ---- Step 13: terminal conditions ------------------------------------
     _evaluate_terminal(state, player, opponent, flag_captured)
 
@@ -236,9 +256,20 @@ def _evaluate_mobility_terminal(state: GameState, next_mover: int, other: int) -
     share this implementation so there is exactly one interpretation of the
     rule.
     """
-    if has_legal_action(state, next_mover):
+    rules = state.rules
+    if rules.two_square_rule_enabled or rules.continuous_chasing_rule_enabled:
+        # `stratego_project_v2`: the repetition rules can strand the next mover
+        # even when their pieces could physically move, and a stranded player
+        # loses exactly as under v1. The turn has not passed yet, so ask for
+        # the next mover explicitly rather than through `acting_player`.
+        next_mover_can_move = bool(actions_for_next_turn(state, next_mover))
+    else:
+        next_mover_can_move = has_legal_action(state, next_mover)
+    if next_mover_can_move:
         return False
-    if has_legal_action(state, other):
+    # Whether the other player could move at all: their own repetition
+    # restrictions would only apply on a turn that will now never come.
+    if has_physical_action(state, other):
         _finish(state, TERMINAL_OPPONENT_NO_LEGAL_MOVE, winner=other)
     else:
         _finish(state, TERMINAL_BOTH_NO_LEGAL_MOVE_DRAW, winner=None)

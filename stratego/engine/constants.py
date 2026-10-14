@@ -231,6 +231,15 @@ BEHAVIOR_FEATURES_PER_TYPE = 4
 # ---------------------------------------------------------------------------
 
 RULES_VERSION = "stratego_project_v1"
+#: `stratego_project_v1` plus the two competitive repetition rules of
+#: arXiv 2511.07312 Appendix A: the two-square rule and the continuous-chasing
+#: rule (`stratego/engine/repetition_rules.py`). Added in Phase 19. Version 1 is
+#: unchanged and remains the identity of every model trained before Phase 19.
+RULES_VERSION_V2 = "stratego_project_v2"
+SUPPORTED_RULES_VERSIONS = (RULES_VERSION, RULES_VERSION_V2)
+#: A piece may cross the same square boundary on at most this many consecutive
+#: turns of its owner under `stratego_project_v2`.
+TWO_SQUARE_LIMIT = 3
 OBSERVATION_VERSION = "observation_v2_1_127ch"
 # `observation_v2_127ch` is superseded. The channel count, order and meaning are
 # unchanged; only the behavioural counterpart tie-break differs, which is enough
@@ -280,14 +289,23 @@ class RulesConfig:
     context: str = "training"
 
     def __post_init__(self) -> None:
-        # Both excluded rules are project decisions (`02_project_ruleset.md`
-        # section 2). The engine has no implementation for them at all, so a
-        # configuration requesting them must fail loudly rather than silently
-        # play without them.
-        if self.two_square_rule_enabled or self.continuous_chasing_rule_enabled:
+        # Both repetition rules are excluded from `stratego_project_v1` by
+        # project decision (`02_project_ruleset.md` section 2) and exist only
+        # in `stratego_project_v2`, which always plays with both of them on. A
+        # configuration that mixes the two identities must fail loudly rather
+        # than silently play under rules nobody asked for.
+        repetition = self.two_square_rule_enabled or self.continuous_chasing_rule_enabled
+        if self.rules_version == RULES_VERSION_V2:
+            if not (self.two_square_rule_enabled and self.continuous_chasing_rule_enabled):
+                raise ValueError(
+                    f"{RULES_VERSION_V2} plays with both the two-square and the "
+                    "continuous-chasing rule enabled."
+                )
+        elif repetition:
             raise ValueError(
                 "The two-square and continuous-chasing rules are deliberately "
-                "excluded from stratego_project_v1 and are not implemented."
+                f"excluded from {RULES_VERSION}; use rules version "
+                f"{RULES_VERSION_V2} to play with them."
             )
         if self.battleless_move_limit <= 0:
             raise ValueError("battleless_move_limit must be positive")
@@ -303,4 +321,34 @@ TRAINING_RULES = RulesConfig(
 )
 EVALUATION_RULES = RulesConfig(
     battleless_move_limit=200, absolute_move_limit=4000, context="evaluation"
+)
+
+
+def repetition_rules_enabled_for(rules_version: str) -> bool:
+    """Whether a rules identity plays with the two repetition rules.
+
+    Records store only the rules identity, so this is how a replay or a stored
+    trajectory recovers the rule flags it was played under.
+    """
+    if rules_version not in SUPPORTED_RULES_VERSIONS:
+        raise ValueError(f"unknown rules version {rules_version!r}")
+    return rules_version == RULES_VERSION_V2
+
+
+# Phase 19 presets: the v1 limits with both repetition rules on.
+TRAINING_RULES_V2 = RulesConfig(
+    rules_version=RULES_VERSION_V2,
+    battleless_move_limit=100,
+    absolute_move_limit=4000,
+    two_square_rule_enabled=True,
+    continuous_chasing_rule_enabled=True,
+    context="training",
+)
+EVALUATION_RULES_V2 = RulesConfig(
+    rules_version=RULES_VERSION_V2,
+    battleless_move_limit=200,
+    absolute_move_limit=4000,
+    two_square_rule_enabled=True,
+    continuous_chasing_rule_enabled=True,
+    context="evaluation",
 )

@@ -118,6 +118,13 @@ class GameState:
     events: list[dict] = field(default_factory=list)
     # Ordered action identifiers actually applied, sufficient for replay.
     action_history: list[int] = field(default_factory=list)
+    # Continuous-chasing bookkeeping, `stratego_project_v2` only (see
+    # `repetition_rules.py`). Indexed by the chasing player: the positions their
+    # threats produced during their current chase (`None` when not chasing),
+    # and the `(piece_id, origin square)` of their latest threat in it. Both
+    # stay `[None, None]` under `stratego_project_v1`.
+    chase_positions: list = field(default_factory=lambda: [None, None])
+    chase_last_threat: list = field(default_factory=lambda: [None, None])
 
     # -- accessors ---------------------------------------------------------
 
@@ -261,6 +268,15 @@ def state_fingerprint(state: GameState, include_history: bool = True) -> tuple:
         tuple(sorted(state.active_threat_relations)),
         behavior,
     )
+    if state.rules.continuous_chasing_rule_enabled:
+        # Chase bookkeeping changes future legality, so it is part of the state
+        # under `stratego_project_v2`. Under v1 the fingerprint is unchanged.
+        core = core + (
+            tuple(
+                None if seen is None else tuple(sorted(seen)) for seen in state.chase_positions
+            ),
+            tuple(state.chase_last_threat),
+        )
     if not include_history:
         return core
     events = tuple(_canonical_event(event) for event in state.events)

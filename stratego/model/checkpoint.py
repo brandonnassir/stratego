@@ -69,7 +69,7 @@ from typing import Any
 
 import torch
 
-from ..engine.constants import OBSERVATION_VERSION, RULES_VERSION
+from ..engine.constants import OBSERVATION_VERSION, RULES_VERSION, SUPPORTED_RULES_VERSIONS
 from .architecture_configs import (
     ARCHITECTURE_FAMILY,
     CANDIDATES,
@@ -266,12 +266,21 @@ def build_checkpoint_payload(
     ema_state: "Mapping[str, Any] | None" = None,
     training_metrics: "Mapping[str, Any] | None" = None,
     creation_timestamp: str | None = None,
+    rules_version: str = RULES_VERSION,
 ) -> dict:
     """Assemble the payload for `model` without writing anything.
 
     The state dict is moved to CPU float32 first so a checkpoint written from a
     Metal or float16 run reloads identically on any device.
+
+    `rules_version` records the rules the model was trained under: v1 for every
+    model before Phase 19, `stratego_project_v2` for one trained with the two
+    repetition rules on.
     """
+    if rules_version not in SUPPORTED_RULES_VERSIONS:
+        raise CheckpointError(
+            f"rules_version {rules_version!r} is not one of {SUPPORTED_RULES_VERSIONS}"
+        )
     if not isinstance(model, StrategoModel):
         raise CheckpointError(
             f"expected a StrategoModel, got {type(model).__name__}"
@@ -291,7 +300,7 @@ def build_checkpoint_payload(
         "checkpoint_format_version": CHECKPOINT_FORMAT_VERSION,
         "model_architecture_id": model.architecture_id,
         "model_contract_version": MODEL_CONTRACT_VERSION,
-        "rules_version": RULES_VERSION,
+        "rules_version": rules_version,
         "observation_version": OBSERVATION_VERSION,
         "action_encoding_version": ACTION_ENCODING_VERSION,
         "policy_action_frame": POLICY_ACTION_FRAME,
@@ -481,6 +490,11 @@ def validate_checkpoint_payload(payload: Any, *, source: str = "<memory>") -> di
 
     for field, expected in _expected_versions().items():
         actual = payload[field]
+        if field == "rules_version" and actual in SUPPORTED_RULES_VERSIONS:
+            # A model plays under either rules identity: the observation and
+            # action encoding are identical, and the engine's legal-move mask
+            # enforces whichever rules the game uses.
+            continue
         if actual != expected:
             raise CheckpointCompatibilityError(
                 f"{source}: checkpoint {field} is {actual!r} but this build requires "
