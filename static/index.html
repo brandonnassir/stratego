@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1117">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Stratego</title>
+<link rel="stylesheet" href="/static/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#9873;</text></svg>">
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ================= SETUP SCREEN ================= -->
+  <section id="screen-setup" class="screen">
+    <header class="setup-head">
+      <h1>Stratego</h1>
+      <p class="subtitle">
+        Play the AI, play another person on your network, or watch two AIs.
+        Every game you finish against the AI is saved by itself.
+      </p>
+      <div class="segmented mode-picker" id="mode-picker">
+        <button type="button" class="seg active" data-mode="solo">One player <em>against the AI</em></button>
+        <button type="button" class="seg" data-mode="lan">Two players <em>same wi-fi</em></button>
+        <button type="button" class="seg" data-mode="watch">Watch <em>AI vs AI</em></button>
+        <button type="button" class="seg" data-mode="games">My games <em>and the score</em></button>
+      </div>
+    </header>
+
+    <!-- New AI versions, and a game that was left open. Filled by app.js. -->
+    <div class="arrivals" id="arrivals"></div>
+
+    <!-- Shown only while arranging for a match: which seat this is, and that
+         the opponent cannot see any of it. -->
+    <div class="match-banner" id="match-banner" hidden>
+      <div class="match-banner-main">
+        <span class="chip code" id="banner-code"></span>
+        <span id="banner-text"></span>
+      </div>
+      <button type="button" class="btn small" id="banner-leave">Leave match</button>
+    </div>
+
+    <div class="setup-grid">
+
+      <div class="panel options">
+        <h2>Game</h2>
+
+        <label class="field" id="side-field">
+          <span class="field-label">You play</span>
+          <div class="segmented" id="side-picker">
+            <button type="button" class="seg active" data-side="red">Red <em>moves first</em></button>
+            <button type="button" class="seg" data-side="blue">Blue <em>moves second</em></button>
+          </div>
+        </label>
+
+        <label class="field" id="opponent-field">
+          <span class="field-label">Opponent</span>
+          <select id="opponent-select"></select>
+          <p class="hint" id="opponent-hint"></p>
+        </label>
+        <div class="series" id="series-box" hidden></div>
+
+        <label class="field" id="rules-field">
+          <span class="field-label">Rules</span>
+          <select id="rules-select"></select>
+          <p class="hint" id="rules-hint"></p>
+        </label>
+
+        <h2>Your setup</h2>
+
+        <label class="field">
+          <span class="field-label">Source</span>
+          <select id="setup-source">
+            <option value="library">Setup library</option>
+            <option value="bank">Evaluation bank</option>
+            <option value="random">Fully random</option>
+            <option value="manual">Build it myself</option>
+          </select>
+          <p class="hint" id="source-hint"></p>
+        </label>
+
+        <div class="field row" id="seed-row">
+          <label class="grow">
+            <span class="field-label">Seed</span>
+            <input type="number" id="seed-input" placeholder="random">
+          </label>
+          <button type="button" class="btn" id="roll-btn">Roll</button>
+          <button type="button" class="btn" id="revert-btn" hidden>Revert</button>
+        </div>
+
+        <div class="editor-tools" id="editor-tools" hidden>
+          <button type="button" class="btn small" id="autofill-btn">Auto-fill rest</button>
+          <button type="button" class="btn small" id="mirror-btn">Mirror</button>
+          <button type="button" class="btn small" id="clear-btn">Clear</button>
+        </div>
+
+        <p class="setup-status" id="setup-status"></p>
+        <!-- Stays in view while the options scroll, so a game is always one click away. -->
+        <div class="start-dock">
+          <label class="toggle practice" id="practice-row">
+            <input type="checkbox" id="practice-check"> Just practice: save it, but don't count it
+          </label>
+          <p class="count-line" id="count-line"></p>
+          <button type="button" class="btn primary big" id="start-btn">Start game</button>
+          <p class="error" id="setup-error" hidden></p>
+        </div>
+      </div>
+
+      <div class="panel preview">
+        <div class="preview-head">
+          <h2>Your side of the board</h2>
+          <span class="chip" id="placed-chip">0 / 40 placed</span>
+        </div>
+
+        <div class="setup-scene">
+          <div class="setup-table" id="setup-table">
+            <div class="setup-field" id="setup-field">
+              <div class="setup-grid-cells" id="setup-board"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tray" id="setup-tray"></div>
+        <p class="hint tray-hint" id="tray-hint">
+          Pick a piece, then tap a square. Tap a placed piece to lift it.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= LOBBY SCREEN ================= -->
+  <section id="screen-lobby" class="screen" hidden>
+    <header class="setup-head">
+      <h1>Two players</h1>
+      <p class="subtitle">
+        One server, two devices. Open a match here and read the code out; the
+        other player joins it from their own browser.
+      </p>
+      <div class="segmented mode-picker" id="mode-picker-lobby">
+        <button type="button" class="seg" data-mode="solo">One player <em>against the AI</em></button>
+        <button type="button" class="seg active" data-mode="lan">Two players <em>same wi-fi</em></button>
+        <button type="button" class="seg" data-mode="watch">Watch <em>AI vs AI</em></button>
+        <button type="button" class="seg" data-mode="games">My games <em>and the score</em></button>
+      </div>
+    </header>
+
+    <p class="reach" id="reach-line"></p>
+
+    <div class="lobby-grid">
+
+      <div class="panel">
+        <h2>Open a match</h2>
+
+        <label class="field">
+          <span class="field-label">Your name</span>
+          <input type="text" id="lan-name" maxlength="24" placeholder="Player" autocomplete="off">
+          <p class="hint">Shown to the other player. Nothing else about you is.</p>
+        </label>
+
+        <label class="field">
+          <span class="field-label">You play</span>
+          <div class="segmented" id="lan-side">
+            <button type="button" class="seg active" data-side="red">Red <em>moves first</em></button>
+            <button type="button" class="seg" data-side="blue">Blue <em>moves second</em></button>
+          </div>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Rules</span>
+          <select id="lan-rules"></select>
+          <p class="hint" id="lan-rules-hint"></p>
+        </label>
+
+        <button type="button" class="btn primary big" id="host-btn">Open a match</button>
+        <p class="error" id="lobby-error" hidden></p>
+      </div>
+
+      <div class="panel">
+        <h2>Join a match</h2>
+
+        <div class="field row">
+          <label class="grow">
+            <span class="field-label">Match code</span>
+            <input type="text" id="join-code" maxlength="8" placeholder="ABC123"
+                   autocapitalize="characters" autocomplete="off" spellcheck="false">
+          </label>
+          <button type="button" class="btn" id="joincode-btn">Join</button>
+        </div>
+
+        <div class="lobby-list-head">
+          <h2>On this server</h2>
+          <button type="button" class="btn small" id="refresh-btn">Refresh</button>
+        </div>
+        <div class="lobby-list" id="match-list"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= WATCH ================= -->
+  <section id="screen-watch" class="screen" hidden>
+    <header class="setup-head">
+      <h1>Watch</h1>
+      <p class="subtitle">
+        Two opponents play each other and you watch. Nobody is choosing moves,
+        so both armies are shown face up - there is no player to hide them from.
+      </p>
+      <div class="segmented mode-picker" id="mode-picker-watch">
+        <button type="button" class="seg" data-mode="solo">One player <em>against the AI</em></button>
+        <button type="button" class="seg" data-mode="lan">Two players <em>same wi-fi</em></button>
+        <button type="button" class="seg active" data-mode="watch">Watch <em>AI vs AI</em></button>
+        <button type="button" class="seg" data-mode="games">My games <em>and the score</em></button>
+      </div>
+    </header>
+
+    <div class="watch-grid">
+      <div class="panel options">
+        <h2>The two sides</h2>
+
+        <label class="field">
+          <span class="field-label">Red <em>moves first</em></span>
+          <select id="watch-red-select"></select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Blue</span>
+          <select id="watch-blue-select"></select>
+        </label>
+
+        <label class="field">
+          <span class="field-label">Rules</span>
+          <select id="watch-rules-select"></select>
+        </label>
+
+        <p class="hint" id="watch-hint"></p>
+        <p class="setup-error" id="watch-error" hidden></p>
+        <button type="button" class="btn primary big" id="watch-start-btn">Start watching</button>
+      </div>
+
+      <div class="panel watch-note">
+        <h2>What you are watching</h2>
+        <p class="hint">
+          Both setups are dealt by the same sampler a solo game uses, and each
+          side is asked for its move by the same code path that answers a human
+          opponent. Nothing about the game changes because you are watching it.
+        </p>
+        <p class="hint">
+          Early training snapshots manoeuvre for a long time before committing:
+          games between two of them often run past a thousand moves with only a
+          few dozen engagements. Use the faster speeds, and watch the
+          moves-since-combat meter to see a draw approaching.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MY GAMES ================= -->
+  <section id="screen-games" class="screen" hidden>
+    <header class="setup-head">
+      <h1>My games</h1>
+      <p class="subtitle">
+        Every game you finish against the AI lands here by itself. Games you leave
+        unfinished aren't kept.
+      </p>
+      <div class="segmented mode-picker" id="mode-picker-games">
+        <button type="button" class="seg" data-mode="solo">One player <em>against the AI</em></button>
+        <button type="button" class="seg" data-mode="lan">Two players <em>same wi-fi</em></button>
+        <button type="button" class="seg" data-mode="watch">Watch <em>AI vs AI</em></button>
+        <button type="button" class="seg active" data-mode="games">My games <em>and the score</em></button>
+      </div>
+    </header>
+
+    <div class="games-grid">
+      <div class="panel">
+        <h2>Score by AI version</h2>
+        <div id="scoreboard"></div>
+        <p class="hint" id="goal-line"></p>
+      </div>
+
+      <div class="panel">
+        <div class="lobby-list-head">
+          <h2>Saved games</h2>
+          <button type="button" class="btn small" id="open-games-btn">Open the folder</button>
+        </div>
+        <div class="games-list" id="games-list"></div>
+        <p class="hint" id="games-place"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= WAITING ROOM ================= -->
+  <section id="screen-wait" class="screen" hidden>
+    <div class="wait-card panel">
+      <span class="chip code big" id="wait-code"></span>
+      <h1 id="wait-title">Waiting for the other player</h1>
+      <p class="subtitle" id="wait-detail"></p>
+
+      <div class="wait-share" id="wait-share"></div>
+
+      <div class="wait-seats" id="wait-seats"></div>
+
+      <p class="hint">
+        Your arrangement is on the server and stays there. The other player is
+        never sent it, and you are never sent theirs.
+      </p>
+      <button type="button" class="btn" id="wait-leave">Leave match</button>
+    </div>
+  </section>
+
+  <!-- ================= GAME SCREEN ================= -->
+  <section id="screen-game" class="screen" hidden>
+
+    <header class="topbar">
+      <div class="turn" id="turn-box">
+        <span class="turn-dot" id="turn-dot"></span>
+        <span class="turn-text" id="turn-text">&nbsp;</span>
+      </div>
+
+      <div class="counters">
+        <div class="counter">
+          <span class="counter-label">Moves</span>
+          <span class="counter-value" id="ply-value">0</span>
+        </div>
+        <div class="counter wide">
+          <span class="counter-label">Moves since combat</span>
+          <div class="meter"><div class="meter-fill" id="battleless-fill"></div></div>
+          <span class="counter-value small" id="battleless-value">0 / 100</span>
+        </div>
+        <div class="counter">
+          <span class="counter-label" id="opponent-caption">Opponent</span>
+          <span class="counter-value small" id="opponent-value">&nbsp;</span>
+        </div>
+        <div class="counter" id="count-counter" hidden>
+          <span class="counter-label">This game</span>
+          <span class="counter-value small" id="count-value">&nbsp;</span>
+        </div>
+      </div>
+
+      <div class="actions" id="watch-controls" hidden>
+        <button type="button" class="btn small" id="watch-step-btn" title="One ply">Step</button>
+        <button type="button" class="btn primary small" id="watch-play-btn" title="Play or pause">Play</button>
+        <div class="segmented tight" id="watch-speed">
+          <button type="button" class="seg" data-plies="4">Slow</button>
+          <button type="button" class="seg active" data-plies="16">Brisk</button>
+          <button type="button" class="seg" data-plies="64">Fast</button>
+        </div>
+        <button type="button" class="btn small" id="watch-leave-btn">New pairing</button>
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn small" id="flat-btn" title="Toggle between the flat plan view and the 3D table">3D view</button>
+        <button type="button" class="btn small" id="resetview-btn" title="Straighten the camera" hidden>Reset view</button>
+        <button type="button" class="btn small" id="undo-btn" disabled>Take back</button>
+        <button type="button" class="btn small" id="newgame-btn">New game</button>
+      </div>
+    </header>
+
+    <div class="notice" id="notice" hidden>
+      <span class="notice-text" id="notice-text"></span>
+      <span class="notice-actions" id="notice-actions"></span>
+    </div>
+
+    <div class="game-grid">
+
+      <aside class="panel side left">
+        <h2>Your force</h2>
+        <div class="force-list" id="own-force"></div>
+        <h2>Your losses</h2>
+        <div class="force-list muted" id="own-lost"></div>
+      </aside>
+
+      <main class="board-wrap">
+        <div class="scene" id="scene">
+          <div class="table" id="table">
+            <div class="strip far" id="strip-far"></div>
+            <div class="playfield" id="playfield">
+              <div class="grid" id="board"></div>
+              <div class="rail files" id="rail-files"></div>
+              <div class="rail ranks" id="rail-ranks"></div>
+            </div>
+            <div class="strip near" id="strip-near"></div>
+          </div>
+        </div>
+
+        <p class="board-status" id="board-status"></p>
+      </main>
+
+      <aside class="panel side right">
+        <div class="tabs" id="tabs">
+          <button type="button" class="tab active" data-tab="log">Log</button>
+          <button type="button" class="tab" data-tab="intel">Intel</button>
+          <button type="button" class="tab" data-tab="key">Key</button>
+        </div>
+
+        <div class="tab-panel" data-panel="log">
+          <label class="toggle">
+            <input type="checkbox" id="show-behavior"> show behavioural events
+          </label>
+          <ol class="log" id="log"></ol>
+        </div>
+
+        <div class="tab-panel" data-panel="intel" hidden>
+          <p class="hint">
+            What is still unaccounted for on the opponent's side. A piece leaves
+            this list the moment combat or a long Scout move reveals it.
+          </p>
+          <div class="force-list" id="intel-unaccounted"></div>
+          <h2>Revealed and still on the board</h2>
+          <div class="force-list" id="intel-known"></div>
+          <h2>You have destroyed</h2>
+          <div class="force-list muted" id="intel-lost"></div>
+        </div>
+
+        <div class="tab-panel" data-panel="key" hidden>
+          <div class="key-list" id="key-list"></div>
+        </div>
+      </aside>
+
+    </div>
+
+    <div class="overlay" id="overlay" hidden>
+      <div class="result-card">
+        <h2 id="result-title">&nbsp;</h2>
+        <p id="result-detail">&nbsp;</p>
+        <p class="result-saved" id="result-saved" hidden></p>
+        <div class="result-actions">
+          <button type="button" class="btn" id="review-btn">Review the board</button>
+          <button type="button" class="btn primary" id="again-btn">Play again</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The page is newer than the program serving it. -->
+  <div class="overlay restart" id="restart" hidden>
+    <div class="result-card">
+      <h2>Restart to finish the update</h2>
+      <p>
+        The game was updated, but the old version is still running. In the Terminal
+        window it runs in, press <kbd>Control</kbd> + <kbd>C</kbd>, then start it again:
+      </p>
+      <p><code>./run.sh</code></p>
+      <p class="restart-wait">This page carries on by itself once it's back.</p>
+      <button type="button" class="btn small" id="restart-later" hidden>Not now</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="/static/art.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

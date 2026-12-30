@@ -1,0 +1,7 @@
+{
+  "name": "Current version, walled-in flag",
+  "made": "2026-12-30",
+  "same_model_as": "current",
+  "boards": "walled_in",
+  "what_changed": "Its flag always has a bomb on every open side. In the December tests that took it from 76% to 93% against the toughest bot. Expect less against you."
+}

@@ -1,0 +1,884 @@
+{
+  "agent": "agent_02",
+  "artifact": "phase15_search_candidate_v1",
+  "belief_calibration": {
+    "applied_temperature": 1.0,
+    "fitted_temperature": 1.0016599880555412,
+    "keep_calibrated": false,
+    "source": "the temperature Agent 1 recorded; Phase 15 Agent 2 fitted none"
+  },
+  "belief_model": {
+    "architecture_version": "phase15_belief_specialist_v1",
+    "checkpoint_path": "/Users/brandonwashington/Dev/Github/stratego/gpt_agent/checkpoints/phase15/b24_belief_v1.pt",
+    "checkpoint_sha256": "b030b7184c3ce7265fb51eaef2a5add4f4eab05b355b8af60e2dc083770d2b14",
+    "holds_policy_parameters": false,
+    "holds_value_parameters": false,
+    "prefix_backbone": "p24",
+    "prefix_backbone_state_digest": "622d9e6caa723c932dedc5b77c257d532c1b0f8931f79851d863658f3cbbb87f",
+    "provider_id": "b24",
+    "role": "hidden-rank marginals and legal hidden-world sampling only",
+    "state_digest": "ac5e15b87f5c5cfd4e6fd5c6b004d56ac738f3994ec8b520bb32ef9e09b6cf4f"
+  },
+  "direct_fallback": {
+    "identity": "P24",
+    "model_state_digest": "622d9e6caa723c932dedc5b77c257d532c1b0f8931f79851d863658f3cbbb87f",
+    "rule": "on timeout, search error, non-finite score or an illegal result, play the same move model's direct legal move; never forfeit"
+  },
+  "environment": {
+    "cpu_count": 14,
+    "machine": "arm64",
+    "platform": "macOS-26.5.2-arm64-arm-64bit-Mach-O",
+    "python": "3.13.2",
+    "torch": "2.13.0"
+  },
+  "evidence": {
+    "corpus": {
+      "corpus_digest": "b0493a08d2fcb1dd6a2e234af0cde5bc3c5fe24dbc0bec0f86ab8de3c96dcbaa",
+      "corpus_format_version": "phase15_belief_corpus_store_v1",
+      "corpus_version": "phase15_belief_corpus_v1",
+      "orientation_rule": "red engine row == canonical rank; blue engine row == 9 - canonical rank",
+      "positions": {
+        "calibration": 15004,
+        "development": 20013,
+        "train": 120010
+      },
+      "run_version": "phase15_belief_corpus_generation_v1",
+      "supersedes": "phase11b_common_corpus_v1 and the Phase 12 match packs, both contaminated by the Blue setup-orientation defect"
+    },
+    "gate": {
+      "checks_passed": 10,
+      "checks_run": 10,
+      "gate_version": "phase15_correctness_gate_v1",
+      "passed": true
+    },
+    "handoff_artifact": "phase15_search_handoff_v1",
+    "match_manifest_digest": "f2e2e7a4504ea2712ddef7d7d8429e147a7a6c57eb2aeb5b19adb5e368a5e76b",
+    "position_manifest_digest": "01d1ba603287cddacb0fb61c9c24504d80e0a55e3eedbc3d3c9355293da06c49",
+    "stage_a_decision_diagnostic": {
+      "arms": {
+        "p18_b18": {
+          "median_seconds": 0.12118,
+          "move_change_rate_vs_direct": 0.06667,
+          "oracle_agreement": 0.90833
+        },
+        "p18_b24": {
+          "median_seconds": 0.12159,
+          "move_change_rate_vs_direct": 0.075,
+          "oracle_agreement": 0.93333
+        },
+        "p18_direct": {
+          "median_seconds": 0.00189,
+          "move_change_rate_vs_direct": 0.0,
+          "oracle_agreement": 0.875
+        },
+        "p18_oracle": {
+          "median_seconds": 0.02982,
+          "move_change_rate_vs_direct": 0.125,
+          "oracle_agreement": 1.0
+        },
+        "p18_remaining_count": {
+          "median_seconds": 0.11837,
+          "move_change_rate_vs_direct": 0.09167,
+          "oracle_agreement": 0.85833
+        },
+        "p24_b18": {
+          "median_seconds": 0.12168,
+          "move_change_rate_vs_direct": 0.1,
+          "oracle_agreement": 0.925
+        },
+        "p24_b24": {
+          "median_seconds": 0.1213,
+          "move_change_rate_vs_direct": 0.10833,
+          "oracle_agreement": 0.90833
+        },
+        "p24_direct": {
+          "median_seconds": 0.0018,
+          "move_change_rate_vs_direct": 0.0,
+          "oracle_agreement": 0.9
+        },
+        "p24_oracle": {
+          "median_seconds": 0.0295,
+          "move_change_rate_vs_direct": 0.1,
+          "oracle_agreement": 1.0
+        },
+        "p24_remaining_count": {
+          "median_seconds": 0.11918,
+          "move_change_rate_vs_direct": 0.075,
+          "oracle_agreement": 0.93333
+        }
+      },
+      "interpretation": {
+        "p18": {
+          "best_learned_move_change_rate": 0.075,
+          "best_learned_oracle_agreement": 0.93333,
+          "count_move_change_rate": 0.09167,
+          "count_oracle_agreement": 0.85833,
+          "direct_oracle_agreement": 0.875,
+          "note": "the learned belief changes decisions at a rate comparable to the oracle",
+          "oracle_move_change_rate": 0.125,
+          "reading": "learned_belief_tracks_oracle"
+        },
+        "p24": {
+          "best_learned_move_change_rate": 0.10833,
+          "best_learned_oracle_agreement": 0.925,
+          "count_move_change_rate": 0.075,
+          "count_oracle_agreement": 0.93333,
+          "direct_oracle_agreement": 0.9,
+          "note": "the learned belief changes decisions at a rate comparable to the oracle",
+          "oracle_move_change_rate": 0.1,
+          "reading": "learned_belief_tracks_oracle"
+        }
+      },
+      "positions": 120
+    },
+    "stage_b_match_comparison": {
+      "boards": 120,
+      "games_played": 1200,
+      "probe_passed": true,
+      "selected_arm": {
+        "arm_id": "p24_b24",
+        "draws": 4,
+        "ewr": 0.875,
+        "ewr_by_color": {
+          "blue": {
+            "draw": 2,
+            "ewr": 0.85,
+            "games": 60,
+            "loss": 8,
+            "win": 50
+          },
+          "red": {
+            "draw": 2,
+            "ewr": 0.9,
+            "games": 60,
+            "loss": 5,
+            "win": 53
+          }
+        },
+        "ewr_by_family": {
+          "aggressive_high_rank_front": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 8,
+            "loss": 0,
+            "win": 8
+          },
+          "balanced_conventional": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 8,
+            "loss": 0,
+            "win": 8
+          },
+          "central_back_flag_fortress": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 2,
+            "loss": 0,
+            "win": 2
+          },
+          "conservative_high_rank_rear": {
+            "draw": 1,
+            "ewr": 0.45,
+            "games": 10,
+            "loss": 5,
+            "win": 4
+          },
+          "corner_flag_fortress": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 13,
+            "loss": 0,
+            "win": 13
+          },
+          "distributed_bomb_defense": {
+            "draw": 1,
+            "ewr": 0.9375,
+            "games": 8,
+            "loss": 0,
+            "win": 7
+          },
+          "false_fortress_bomb_decoy": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 6,
+            "loss": 0,
+            "win": 6
+          },
+          "high_bomb_placement": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 8,
+            "loss": 0,
+            "win": 8
+          },
+          "irregular_high_entropy": {
+            "draw": 0,
+            "ewr": 0.77778,
+            "games": 9,
+            "loss": 2,
+            "win": 7
+          },
+          "lightly_defended_deceptive_flag": {
+            "draw": 0,
+            "ewr": 0.75,
+            "games": 4,
+            "loss": 1,
+            "win": 3
+          },
+          "miner_forward": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 10,
+            "loss": 0,
+            "win": 10
+          },
+          "miner_preservation": {
+            "draw": 0,
+            "ewr": 0.8,
+            "games": 5,
+            "loss": 1,
+            "win": 4
+          },
+          "near_corner_flag_fortress": {
+            "draw": 0,
+            "ewr": 0.72727,
+            "games": 11,
+            "loss": 3,
+            "win": 8
+          },
+          "partially_bombed_flag": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 3,
+            "loss": 0,
+            "win": 3
+          },
+          "scout_forward_information": {
+            "draw": 1,
+            "ewr": 0.85,
+            "games": 10,
+            "loss": 1,
+            "win": 8
+          },
+          "scout_preservation": {
+            "draw": 1,
+            "ewr": 0.9,
+            "games": 5,
+            "loss": 0,
+            "win": 4
+          }
+        },
+        "ewr_by_opponent": {
+          "p18": {
+            "draw": 3,
+            "ewr": 0.70833,
+            "games": 12,
+            "loss": 2,
+            "win": 7
+          },
+          "p24": {
+            "draw": 0,
+            "ewr": 0.75,
+            "games": 12,
+            "loss": 3,
+            "win": 9
+          },
+          "phase9_anchor": {
+            "draw": 0,
+            "ewr": 0.91667,
+            "games": 12,
+            "loss": 1,
+            "win": 11
+          },
+          "strategic_rule_based": {
+            "draw": 0,
+            "ewr": 0.83333,
+            "games": 12,
+            "loss": 2,
+            "win": 10
+          },
+          "stress_berserker": {
+            "draw": 0,
+            "ewr": 0.91667,
+            "games": 12,
+            "loss": 1,
+            "win": 11
+          },
+          "stress_chaos": {
+            "draw": 0,
+            "ewr": 0.91667,
+            "games": 12,
+            "loss": 1,
+            "win": 11
+          },
+          "stress_information_miser": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 12,
+            "loss": 0,
+            "win": 12
+          },
+          "stress_miner_rush": {
+            "draw": 0,
+            "ewr": 1.0,
+            "games": 12,
+            "loss": 0,
+            "win": 12
+          },
+          "stress_scout_rush": {
+            "draw": 1,
+            "ewr": 0.95833,
+            "games": 12,
+            "loss": 0,
+            "win": 11
+          },
+          "tactical_rule_based": {
+            "draw": 0,
+            "ewr": 0.75,
+            "games": 12,
+            "loss": 3,
+            "win": 9
+          }
+        },
+        "ewr_by_opponent_class": {
+          "neural": {
+            "draw": 3,
+            "ewr": 0.79167,
+            "games": 36,
+            "loss": 6,
+            "win": 27
+          },
+          "rule": {
+            "draw": 0,
+            "ewr": 0.79167,
+            "games": 24,
+            "loss": 5,
+            "win": 19
+          },
+          "stress": {
+            "draw": 1,
+            "ewr": 0.95833,
+            "games": 60,
+            "loss": 2,
+            "win": 57
+          }
+        },
+        "ewr_by_setup_source": {
+          "neutral_v1": {
+            "draw": 1,
+            "ewr": 0.8375,
+            "games": 40,
+            "loss": 6,
+            "win": 33
+          },
+          "phase14_learned": {
+            "draw": 2,
+            "ewr": 0.9,
+            "games": 40,
+            "loss": 3,
+            "win": 35
+          },
+          "targeted_family": {
+            "draw": 1,
+            "ewr": 0.8875,
+            "games": 40,
+            "loss": 4,
+            "win": 35
+          }
+        },
+        "fallback_rate": 0.0,
+        "fallback_reasons": {},
+        "fallbacks": 0,
+        "games": 120,
+        "losses": 13,
+        "max_seconds_per_move": 0.46961,
+        "mean_c1_forwards_per_game": 74244.2,
+        "mean_c1_forwards_per_move": 315.21,
+        "mean_plies": 470.7,
+        "mean_seconds_per_move": 0.44425,
+        "median_seconds_per_move": 0.4523,
+        "min_family": {
+          "ewr": 0.45,
+          "games": 10,
+          "name": "conservative_high_rank_rear"
+        },
+        "min_opponent": {
+          "ewr": 0.70833,
+          "games": 12,
+          "name": "p18"
+        },
+        "move_change_rate": 0.06454,
+        "move_latency": {
+          "decisions": 28265,
+          "max": 0.69418,
+          "mean": 0.45159,
+          "median": 0.4548,
+          "p95": 0.50701,
+          "p99": 0.55611
+        },
+        "move_model": "p24",
+        "p95_seconds_per_move": 0.46309,
+        "paired_vs_direct": {
+          "boards": 120,
+          "delta": 0.1375,
+          "losses": 6,
+          "standard_error": 0.0414,
+          "ties": 91,
+          "wins": 23
+        },
+        "player_decisions": 28265,
+        "preset_id": "TINY",
+        "provider": "b24",
+        "search_seconds_per_game": 106.3677,
+        "weakness_pack_family_ewr": 0.90909,
+        "weakness_pack_family_games": 77,
+        "weakness_pack_opponent_ewr": 0.94792,
+        "weakness_pack_opponent_games": 48,
+        "wins": 103
+      }
+    },
+    "stage_c_budget": {
+      "ladder_boards": 60,
+      "pairings": [
+        "p24_b24",
+        "p18_b18"
+      ],
+      "profile": {
+        "ladder": {
+          "budget_version": "phase15_budget_ladder_v1",
+          "order": [
+            "TINY",
+            "SMALL",
+            "MEDIUM"
+          ],
+          "rungs": [
+            {
+              "added_search_seconds_per_game": null,
+              "cost_multiple_over_previous": null,
+              "ewr": 0.86667,
+              "ewr_gain_over_previous": null,
+              "ewr_gain_per_added_search_second": null,
+              "fallback_rate": 0.0,
+              "games": 60,
+              "human_play": {
+                "acceptable_ceiling": 5.0,
+                "max_seconds_per_move": 0.46415,
+                "median_seconds_per_move": 0.45001,
+                "p95_seconds_per_move": 0.46148,
+                "preferred_ceiling": 2.0,
+                "verdict": "comfortable"
+              },
+              "max_root_candidates": 8,
+              "max_seconds_per_move": 0.46415,
+              "mean_c1_forwards_per_game": 71483.7,
+              "median_seconds_per_move": 0.45001,
+              "min_family_ewr": 0.21429,
+              "min_opponent_ewr": 0.66667,
+              "move_change_rate": 0.06481,
+              "p95_seconds_per_move": 0.46148,
+              "paired_vs_cheapest": {
+                "boards": 60,
+                "delta": 0.0,
+                "losses": 0,
+                "standard_error": 0.0,
+                "ties": 60,
+                "wins": 0
+              },
+              "paired_vs_direct": {
+                "boards": 60,
+                "delta": 0.13333,
+                "losses": 2,
+                "standard_error": 0.05429,
+                "ties": 47,
+                "wins": 11
+              },
+              "preset_id": "TINY",
+              "rollout_depth": 4,
+              "search_seconds_per_game": 102.3893,
+              "weakness_pack_family_ewr": 0.94737,
+              "weakness_pack_opponent_ewr": 1.0,
+              "worlds": 8
+            },
+            {
+              "added_search_seconds_per_game": 190.2144,
+              "cost_multiple_over_previous": 2.858,
+              "ewr": 0.9,
+              "ewr_gain_over_previous": 0.03333,
+              "ewr_gain_per_added_search_second": 0.000175,
+              "fallback_rate": 0.0,
+              "games": 60,
+              "human_play": {
+                "acceptable_ceiling": 5.0,
+                "max_seconds_per_move": 1.3451,
+                "median_seconds_per_move": 1.254,
+                "p95_seconds_per_move": 1.3183,
+                "preferred_ceiling": 2.0,
+                "verdict": "comfortable"
+              },
+              "max_root_candidates": 8,
+              "max_seconds_per_move": 1.3451,
+              "mean_c1_forwards_per_game": 201481.4,
+              "median_seconds_per_move": 1.254,
+              "min_family_ewr": 0.5,
+              "min_opponent_ewr": 0.58333,
+              "move_change_rate": 0.06431,
+              "p95_seconds_per_move": 1.3183,
+              "paired_vs_cheapest": {
+                "boards": 60,
+                "delta": 0.03333,
+                "losses": 2,
+                "standard_error": 0.03539,
+                "ties": 54,
+                "wins": 4
+              },
+              "paired_vs_direct": {
+                "boards": 60,
+                "delta": 0.16667,
+                "losses": 1,
+                "standard_error": 0.0527,
+                "ties": 47,
+                "wins": 12
+              },
+              "preset_id": "SMALL",
+              "rollout_depth": 6,
+              "search_seconds_per_game": 292.6037,
+              "weakness_pack_family_ewr": 0.90789,
+              "weakness_pack_opponent_ewr": 1.0,
+              "worlds": 16
+            },
+            {
+              "added_search_seconds_per_game": 415.4636,
+              "cost_multiple_over_previous": 2.42,
+              "ewr": 0.93333,
+              "ewr_gain_over_previous": 0.03333,
+              "ewr_gain_per_added_search_second": 8e-05,
+              "fallback_rate": 0.0,
+              "games": 60,
+              "human_play": {
+                "acceptable_ceiling": 5.0,
+                "max_seconds_per_move": 3.23497,
+                "median_seconds_per_move": 3.11448,
+                "p95_seconds_per_move": 3.20762,
+                "preferred_ceiling": 2.0,
+                "verdict": "acceptable"
+              },
+              "max_root_candidates": 8,
+              "max_seconds_per_move": 3.23497,
+              "mean_c1_forwards_per_game": 513286.7,
+              "median_seconds_per_move": 3.11448,
+              "min_family_ewr": 0.71429,
+              "min_opponent_ewr": 0.83333,
+              "move_change_rate": 0.06093,
+              "p95_seconds_per_move": 3.20762,
+              "paired_vs_cheapest": {
+                "boards": 60,
+                "delta": 0.06667,
+                "losses": 1,
+                "standard_error": 0.03845,
+                "ties": 53,
+                "wins": 6
+              },
+              "paired_vs_direct": {
+                "boards": 60,
+                "delta": 0.2,
+                "losses": 1,
+                "standard_error": 0.056,
+                "ties": 45,
+                "wins": 14
+              },
+              "preset_id": "MEDIUM",
+              "rollout_depth": 8,
+              "search_seconds_per_game": 708.0673,
+              "weakness_pack_family_ewr": 0.96053,
+              "weakness_pack_opponent_ewr": 1.0,
+              "worlds": 32
+            }
+          ]
+        },
+        "maximum_strength": {
+          "buys_a_useful_gain": true,
+          "inside_engineering_margin": true,
+          "mode": "MEDIUM",
+          "note": "the strongest observed practical rung. When the gain sits inside the engineering margin this names the strongest configuration observed, not a rung proven stronger.",
+          "observed_gain_over_selected": 0.06666,
+          "selected_preset": "TINY",
+          "within_latency_ceiling": true
+        },
+        "selection": {
+          "margin": 0.1,
+          "rule": "walk the ladder from the cheapest rung and stop at the first that is within the engineering margin of the strongest observed rung, does not regress the weakness pack, and is not impractical for human play",
+          "rungs": [
+            {
+              "behind_best": 0.06666,
+              "ewr": 0.86667,
+              "human_play": "comfortable",
+              "preset_id": "TINY",
+              "regresses_weakness_pack": false,
+              "weakness_pack_family_ewr": 0.94737,
+              "within_margin": true
+            },
+            {
+              "behind_best": 0.03333,
+              "ewr": 0.9,
+              "human_play": "comfortable",
+              "preset_id": "SMALL",
+              "regresses_weakness_pack": false,
+              "weakness_pack_family_ewr": 0.90789,
+              "within_margin": true
+            },
+            {
+              "behind_best": 0.0,
+              "ewr": 0.93333,
+              "human_play": "acceptable",
+              "preset_id": "MEDIUM",
+              "regresses_weakness_pack": false,
+              "weakness_pack_family_ewr": 0.96053,
+              "within_margin": true
+            }
+          ],
+          "selected_preset": "TINY",
+          "strongest_observed_ewr": 0.93333,
+          "strongest_observed_preset": "MEDIUM",
+          "weakness_regression_tolerance": 0.05
+        },
+        "strong_gate": {
+          "allowed": false,
+          "best_cheaper_ewr": 0.9,
+          "depth_range_if_allowed": [
+            10,
+            12
+          ],
+          "improvement_over_cheaper": 0.03333,
+          "medium_ewr": 0.93333,
+          "medium_human_play": {
+            "acceptable_ceiling": 5.0,
+            "max_seconds_per_move": 3.23497,
+            "median_seconds_per_move": 3.11448,
+            "p95_seconds_per_move": 3.20762,
+            "preferred_ceiling": 2.0,
+            "verdict": "acceptable"
+          },
+          "preset_if_allowed": "STRONG",
+          "reason": "MEDIUM did not show a useful improvement over the cheaper rungs",
+          "shows_useful_improvement": false,
+          "stays_under_latency_budget": true,
+          "useful_improvement_required": 0.1
+        }
+      }
+    },
+    "system_matrix": {
+      "p18_b18": {
+        "belief_model": "b18",
+        "direct_ewr": 0.77083,
+        "fallback_rate": 0.0,
+        "games": 120,
+        "median_seconds_per_move": 0.45348,
+        "move_change_rate": 0.06663,
+        "move_model": "p18",
+        "p95_seconds_per_move": 0.46203,
+        "paired_delta_vs_direct": 0.05833,
+        "paired_standard_error": 0.04315,
+        "search_ewr": 0.82917,
+        "weakness_pack_family_ewr": 0.78571,
+        "weakness_pack_opponent_ewr": 0.90625,
+        "worst_family": {
+          "ewr": 0.55556,
+          "games": 9,
+          "name": "irregular_high_entropy"
+        },
+        "worst_opponent": {
+          "ewr": 0.5,
+          "games": 12,
+          "name": "p24"
+        }
+      },
+      "p18_b24": {
+        "belief_model": "b24",
+        "direct_ewr": 0.77083,
+        "fallback_rate": 0.0,
+        "games": 120,
+        "median_seconds_per_move": 0.4553,
+        "move_change_rate": 0.06804,
+        "move_model": "p18",
+        "p95_seconds_per_move": 0.46835,
+        "paired_delta_vs_direct": 0.03333,
+        "paired_standard_error": 0.04131,
+        "search_ewr": 0.80417,
+        "weakness_pack_family_ewr": 0.77273,
+        "weakness_pack_opponent_ewr": 0.95833,
+        "worst_family": {
+          "ewr": 0.54545,
+          "games": 11,
+          "name": "near_corner_flag_fortress"
+        },
+        "worst_opponent": {
+          "ewr": 0.375,
+          "games": 12,
+          "name": "p24"
+        }
+      },
+      "p24_b18": {
+        "belief_model": "b18",
+        "direct_ewr": 0.7375,
+        "fallback_rate": 0.0,
+        "games": 120,
+        "median_seconds_per_move": 0.45329,
+        "move_change_rate": 0.06409,
+        "move_model": "p24",
+        "p95_seconds_per_move": 0.46569,
+        "paired_delta_vs_direct": 0.0625,
+        "paired_standard_error": 0.0395,
+        "search_ewr": 0.8,
+        "weakness_pack_family_ewr": 0.79221,
+        "weakness_pack_opponent_ewr": 0.84375,
+        "worst_family": {
+          "ewr": 0.66667,
+          "games": 9,
+          "name": "irregular_high_entropy"
+        },
+        "worst_opponent": {
+          "ewr": 0.58333,
+          "games": 12,
+          "name": "p18"
+        }
+      },
+      "p24_b24": {
+        "belief_model": "b24",
+        "direct_ewr": 0.7375,
+        "fallback_rate": 0.0,
+        "games": 120,
+        "median_seconds_per_move": 0.4523,
+        "move_change_rate": 0.06454,
+        "move_model": "p24",
+        "p95_seconds_per_move": 0.46309,
+        "paired_delta_vs_direct": 0.1375,
+        "paired_standard_error": 0.0414,
+        "search_ewr": 0.875,
+        "weakness_pack_family_ewr": 0.90909,
+        "weakness_pack_opponent_ewr": 0.94792,
+        "worst_family": {
+          "ewr": 0.45,
+          "games": 10,
+          "name": "conservative_high_rank_rear"
+        },
+        "worst_opponent": {
+          "ewr": 0.70833,
+          "games": 12,
+          "name": "p18"
+        }
+      }
+    }
+  },
+  "generated_utc": "2026-08-24T20:36:30Z",
+  "integration_version": "phase15_belief_search_integration_v1",
+  "known_limitations": [
+    "a compact engineering pack: no significance claim is made and the per-arm sample is 120 paired boards",
+    "the learned belief specialists did NOT consistently beat the remaining-count control: for P18 the count arm scored higher than both specialists, and for P24 only B24 beat it. The selected system is the strongest of the four P/B combinations, not evidence that a learned belief head is required; p18_remaining_count scored within 0.01 EWR of the selection while using no learned belief at all",
+    "the oracle ceiling is small at this budget (+0.100 EWR for P18, +0.146 for P24), so most of the headroom in this search design is not in hidden-piece inference quality",
+    "the match boards draw from the accepted setup library's `validation` split, which is also the population Agent 1's calibration and development corpora drew from; B18/B24 weights saw only the `train` split, so no belief model trained on these boards, but the two measurements are not independent draws of the base population",
+    "the oracle arm is an offline ceiling diagnostic and is excluded from production by four independent refusals",
+    "Stage A is a decision diagnostic on replayed positions, not a strength measurement",
+    "no scientific validation phase was performed; this is an engineering selection"
+  ],
+  "latency": {
+    "caps_derived_from": "single_process_pilot",
+    "single_process_pilot": {
+      "maximum_strength_preset": {
+        "decisions": 40,
+        "max_seconds_per_move": 1.80231,
+        "mean_c1_forwards": 1964.0,
+        "mean_seconds_per_move": 1.48064,
+        "median_seconds_per_move": 1.70881,
+        "p95_seconds_per_move": 1.78209,
+        "p99_seconds_per_move": 1.79584,
+        "pairing_id": "p24_b24",
+        "preset_id": "MEDIUM"
+      },
+      "measured_on": "one process, 1 torch thread(s), no competing pack; the latency a single human-play or machine-vs-machine game actually sees",
+      "positions": 40,
+      "selected_preset": {
+        "decisions": 40,
+        "max_seconds_per_move": 0.29769,
+        "mean_c1_forwards": 282.6,
+        "mean_seconds_per_move": 0.22249,
+        "median_seconds_per_move": 0.24771,
+        "p95_seconds_per_move": 0.25932,
+        "p99_seconds_per_move": 0.28318,
+        "pairing_id": "p24_b24",
+        "preset_id": "TINY"
+      }
+    },
+    "under_pack_contention": {
+      "maximum_strength_preset": {
+        "max_seconds_per_move": 3.20783,
+        "median_seconds_per_move": 3.05923,
+        "p95_seconds_per_move": 3.18163,
+        "search_seconds_per_game": 632.4873
+      },
+      "measured_on": "the fresh Phase 15 match pack, ten worker processes on fourteen cores; systematically slower than one game on an idle machine",
+      "selected_preset": {
+        "max_seconds_per_move": 0.46961,
+        "median_seconds_per_move": 0.4523,
+        "move_latency": {
+          "decisions": 28265,
+          "max": 0.69418,
+          "mean": 0.45159,
+          "median": 0.4548,
+          "p95": 0.50701,
+          "p99": 0.55611
+        },
+        "p95_seconds_per_move": 0.46309,
+        "search_seconds_per_game": 106.3677
+      }
+    }
+  },
+  "latency_ceiling_seconds": 5.0,
+  "maximum_strength": {
+    "preset_id": "MEDIUM",
+    "rollout_depth": 8,
+    "root_candidates": "<= 8",
+    "worlds": 32
+  },
+  "move_model": {
+    "checkpoint_path": "/Users/brandonwashington/Dev/Github/stratego/gpt_agent/checkpoints/phase15/p24_source_readonly.pt",
+    "checkpoint_sha256": "9bf256a9b085176bf48c1eca424fa10cef109f09c90999b23be62e685e917fb1",
+    "global_optimizer_step": 121156,
+    "logical_identity": "P24",
+    "model_state_digest": "622d9e6caa723c932dedc5b77c257d532c1b0f8931f79851d863658f3cbbb87f",
+    "phase14_archive_sha256": "3c393d0c8f8b233446febc8cca8ce7d1ceeee974231e6a9b53c7657a07d964f2",
+    "phase14_candidate_hour": 24,
+    "role": "policy, value, rollout policy for both sides, direct fallback",
+    "trained_by_phase15": false
+  },
+  "oracle_available_in_production": false,
+  "phase": "phase_15",
+  "player_version": "phase15_search_player_v1",
+  "scientific_validation_status": "not performed",
+  "search": {
+    "beta": 0.1,
+    "deduplicate_worlds": true,
+    "epsilon": 1e-06,
+    "policy_regularization": "S(a) = Q(a) + 0.1 * log(pi(a) + 1e-06)",
+    "production": true,
+    "rollout_depth": 4,
+    "root_candidates": "<= 8",
+    "score_definition": "S(a) = Q(a) + beta * log(pi(a) + epsilon)",
+    "search_version": "phase12_root_world_search_v1",
+    "selected_preset": "TINY",
+    "value_definition": "V = P(win) - P(loss), exact terminal results override",
+    "verify_world_public_surface": true,
+    "worlds": 8
+  },
+  "selected_system": {
+    "belief_model": "B24",
+    "description": "P24 + b24 search",
+    "move_model": "P24",
+    "pairing_id": "p24_b24"
+  },
+  "status": "engineering_deliverable_not_a_strength_claim",
+  "time_caps_seconds": {
+    "maximum_strength": 5.0,
+    "selected_search": 0.91
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Current version, varied moves",
+  "made": "2026-12-30",
+  "same_model_as": "current",
+  "varied_moves": 0.1,
+  "varied_within": 0.1,
+  "what_changed": "About 1 move in 8, it plays something other than its favorite, but only a move it rates almost as high."
+}

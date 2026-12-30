@@ -1,0 +1,9 @@
+{
+  "artifact": "webapp_copy_of_phase11b_agent1c",
+  "policy_id": "phase12_search_tiny",
+  "copied_path": "webapp/models/agent01_1c_final_block_plus_mlp.pt",
+  "source_path": "gpt_agent/checkpoints/phase11b/agent01_1c_final_block_plus_mlp.pt",
+  "source_role": "read-only original; never written by the webapp",
+  "sha256": "a125208605f5e68c897214016e1803718439755e6286e5a185447636ffcd9fad",
+  "copy_method": "byte copy of the Agent 1C belief checkpoint; weights were not exported, converted, or retrained"
+}

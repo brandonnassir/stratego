@@ -1,0 +1,3 @@
+# Local byte-copies of trained checkpoints. Recopy from gpt_agent if missing;
+# never commit the weights.
+*.pt

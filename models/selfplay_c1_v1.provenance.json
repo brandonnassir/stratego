@@ -1,0 +1,9 @@
+{
+  "artifact": "webapp_copy_of_phase9_selfplay_c1_v1",
+  "policy_id": "phase9_selfplay_c1_v1",
+  "copied_path": "webapp/models/selfplay_c1_v1.pt",
+  "source_path": "gpt_agent/checkpoints/phase9/selfplay_c1_v1.pt",
+  "source_role": "read-only original; never written by the webapp",
+  "sha256": "dfd698e5b6cf536a523bdd35dd3a32a513c2d83fb7c3936524d59786179b10ea",
+  "copy_method": "byte copy of the Phase 9 checkpoint file; weights were not exported, converted, or retrained"
+}

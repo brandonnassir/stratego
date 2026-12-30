@@ -1,0 +1,22 @@
+# Kept off GitHub on purpose. The project there is public.
+
+# Your games stay on the computer you played them on.
+my_games/
+
+# Trained models. get_models.py finds them on each computer.
+*.pt
+*.zip
+
+# Versions dropped in are different on each computer. Only the ones made from
+# the current model travel with the game.
+ai_versions/*
+!ai_versions/README.md
+!ai_versions/current_version_*/
+
+# Leftovers
+_before_*/
+.DS_Store
+.git_write_test
+__pycache__/
+*.py[cod]
+.pytest_cache/
