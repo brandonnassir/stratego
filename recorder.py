@@ -309,6 +309,17 @@ class GameFolder:
 
     # -- the score ---------------------------------------------------------
 
+    def total(self) -> dict:
+        """Every finished game in the folder, whoever it was against, counted or not."""
+        games = [game for game in self.games() if "you" in game]
+        results = [game["you"] for game in games]
+        return {
+            "games": len(games),
+            "you": results.count("won"),
+            "ai": results.count("lost"),
+            "draws": results.count("drew"),
+        }
+
     def score_of(self, fingerprint: str, games: "list[dict] | None" = None) -> dict:
         """Wins, losses and draws of the games that count against one version."""
         games = self.games() if games is None else games

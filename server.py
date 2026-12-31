@@ -471,6 +471,7 @@ def endpoint_meta() -> dict:
     document["library_available"] = library_available()
     document["policies"] = opponents_with_scores()
     document["next_game"] = next_game(versions.FOLDER.list())
+    document["total"] = STORE.folder.total()
     document["restart_needed"] = restart_needed()
     document["network"] = {
         # Whether a second device can reach this server at all. The client uses
@@ -700,6 +701,7 @@ def endpoint_versions() -> dict:
         "policies": opponents_with_scores(),
         "policy_groups": TIERS,
         "next_game": next_game(rows),
+        "total": STORE.folder.total(),
         "folder": str(versions.VERSIONS_FOLDER),
         "restart_needed": restart_needed(),
     }
@@ -710,6 +712,7 @@ def endpoint_my_games() -> dict:
     folder = STORE.folder
     return {
         "scoreboard": folder.scoreboard(),
+        "total": folder.total(),
         "games": list(reversed(folder.games())),
         "goal": {"games": GOAL_GAMES, "your_wins": GOAL_YOUR_WINS},
         "folder": str(folder.folder),

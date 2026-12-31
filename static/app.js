@@ -1912,6 +1912,8 @@
     const { score, games_to_play: target } = recording;
     const saved = recording.saved && recording.saved.saved;
     const number = score.counted + (saved ? 0 : 1);
+    const total = recording.total;
+    $("count-total").textContent = total ? `${total.games} played in total` : "";
     if (recording.already_saved || (saved && !recording.this_ending)) {
       value.textContent = "Already saved";
       value.title = "The first ending was saved. What you play now isn't.";
@@ -1953,7 +1955,14 @@
     } else if (!saved.counts) {
       line.textContent = `Saved as game ${saved.number}. It doesn't count: ${saved.why_not.join(", ")}.`;
     } else {
-      line.textContent = `Saved as game ${saved.number}. ${tally(recording.score, recording.games_to_play)}`;
+      const { score, games_to_play: target } = recording;
+      line.textContent = `Saved. ${tally(score, target)}`;
+      if (score.counted === target) line.textContent += " That's the full set against this version.";
+    }
+    const total = recording.total;
+    if (total) {
+      line.appendChild(make("span", "result-total",
+        `${total.games} ${total.games === 1 ? "game" : "games"} in total. ${wins(total)}`));
     }
   }
 
@@ -2142,9 +2151,26 @@
     const played = score.counted > target
       ? `${target} of ${target} played, plus ${score.counted - target} more`
       : `${score.counted} of ${target} played`;
-    if (!score.counted) return `${played}.`;
-    const draws = score.draws === 1 ? "1 draw" : `${score.draws} draws`;
-    return `${played}. You won ${score.you}, the AI won ${score.ai}, ${draws}.`;
+    return score.counted ? `${played}. ${wins(score)}` : `${played}.`;
+  }
+
+  /* "You won 25, the AI won 6, 0 draws." */
+  function wins(count) {
+    const draws = count.draws === 1 ? "1 draw" : `${count.draws} draws`;
+    return `You won ${count.you}, the AI won ${count.ai}, ${draws}.`;
+  }
+
+  /* Every game ever finished. This number only goes up, whoever the opponent is. */
+  function renderTotal() {
+    const box = $("total-box");
+    const total = app.meta.total;
+    box.textContent = "";
+    box.hidden = !total || !total.games || app.mode !== "solo";
+    if (box.hidden) return;
+    box.appendChild(make("div", "total-number", String(total.games)));
+    const text = box.appendChild(make("div", "total-text"));
+    text.appendChild(make("b", null, total.games === 1 ? "game played in total" : "games played in total"));
+    text.appendChild(document.createTextNode(wins(total)));
   }
 
   function renderOpponents() {
@@ -2160,13 +2186,15 @@
   function renderOpponentDetails() {
     const policy = policyById($("opponent-select").value);
     $("opponent-hint").textContent = policy ? policy.description : "";
+    renderTotal();
     const box = $("series-box");
     box.textContent = "";
     box.hidden = !(policy && policy.score) || app.mode !== "solo";
     if (!box.hidden) {
       const { score, games_to_play: target, series } = policy;
       const start = series === "starting line";
-      box.appendChild(make("div", "series-title", start ? "Starting line" : "Your games against it"));
+      box.appendChild(make("div", "series-title",
+        start ? "Starting line" : `Against ${policy.label}`));
       const meter = make("div", "meter");
       const fill = make("div", "meter-fill");
       fill.style.width = `${Math.min(100, (100 * score.counted) / target)}%`;
@@ -2176,6 +2204,14 @@
       if (start && !score.counted) {
         box.appendChild(make("div", "series-text",
           "These 10 games show how you do today, so every new version has something to beat."));
+      }
+      // A new opponent starts at 0, which looks like a reset unless it's said.
+      const done = app.meta.policies.filter((p) =>
+        p !== policy && p.score && p.score.counted >= p.games_to_play);
+      if (!score.counted && done.length) {
+        box.appendChild(make("div", "series-text",
+          "This is a different AI version, so its count starts at 0. Already finished: "
+          + `${done.map((p) => `${p.label} (you won ${p.score.you} of ${p.score.counted})`).join(", ")}.`));
       }
       if (score.counted < target && score.next_color !== app.side) {
         box.appendChild(make("div", "series-text",
@@ -2227,6 +2263,8 @@
     const before = JSON.stringify(app.meta.policies);
     app.meta.policies = payload.policies;
     app.meta.next_game = payload.next_game;
+    app.meta.total = payload.total;
+    renderTotal();
     app.versions = payload.versions;
     if (payload.restart_needed) {
       $("restart-later").hidden = false;
@@ -2430,6 +2468,15 @@
         for (const value of [line.you, line.ai, line.draws]) {
           row.appendChild(make("td", "score-number", String(value)));
         }
+      }
+      const { total } = payload;
+      const all = body.appendChild(make("tr", "score-total"));
+      const label = all.appendChild(make("td", "score-name"));
+      label.appendChild(make("div", null, "Every game you've finished"));
+      label.appendChild(make("div", "score-note",
+        `${total.games} in total, counting practice, bots and games with a move taken back.`));
+      for (const value of [total.you, total.ai, total.draws]) {
+        all.appendChild(make("td", "score-number", String(value)));
       }
       board.appendChild(table);
     }

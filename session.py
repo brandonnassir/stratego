@@ -142,6 +142,7 @@ class GameSession:
                 "series": self.who["series"],
                 "games_to_play": self.who["games_to_play"],
                 "score": self._folder.score_of(self.who["fingerprint"]),
+                "total": self._folder.total(),
                 "saved": self.saved if self.state.terminal else None,
                 # False when a move was taken back after the end and this is a new ending.
                 "this_ending": self._saved_moves == self.state.action_history,

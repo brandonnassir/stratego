@@ -999,6 +999,15 @@ select:focus, input:focus { outline: 2px solid rgba(216, 180, 92, 0.5); outline-
 .arrival-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
 /* How far along the counted games against one version are. */
+.total { display: flex; align-items: baseline; gap: 10px; margin: -4px 0 12px; }
+.total[hidden] { display: none; }
+.total-number { font-size: 26px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.total-text { font-size: 12.5px; line-height: 1.45; color: var(--ink-dim); }
+.total-text b { display: block; font-weight: 600; color: var(--ink); }
+.counter-note { font-size: 11px; color: var(--ink-faint); }
+.counter-note:empty { display: none; }
+.score-table tr.score-total td { border-top: 2px solid var(--panel-edge); }
+
 .series {
   margin: -4px 0 16px; padding: 11px 13px;
   background: var(--bg-sunken); border: 1px solid var(--panel-edge); border-radius: 9px;
@@ -1023,6 +1032,7 @@ select:focus, input:focus { outline: 2px solid rgba(216, 180, 92, 0.5); outline-
 .result-card .result-saved { margin-top: -12px; max-width: 44ch; margin-left: auto; margin-right: auto; line-height: 1.5; }
 .result-card .result-saved.bad { color: #ffb3ac; }
 .result-saved .btn { margin-left: 6px; }
+.result-saved .result-total { display: block; margin-top: 8px; }
 
 /* A square the no-shuffling or no-chasing rule closes this turn. */
 .sq.blocked-target .tile {

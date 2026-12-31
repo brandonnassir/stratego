@@ -50,6 +50,20 @@ def test_the_projects_own_reader_understands_the_files(new_game, games):
     assert round(100 * summary["machine_ewr"]) == score["ai_score"]
 
 
+def test_the_total_never_starts_over(new_game, games):
+    """A new version has its own count, but the total covers every finished game."""
+    play_to_the_end(new_game(seed=1), seed=1)
+    play_to_the_end(new_game(seed=2, who=card(fingerprint="def456", name="Newer")), seed=2)
+    session = new_game(seed=4)
+    play_to_the_end(session, stop_after=20)
+    session.undo()
+    play_to_the_end(session)
+    total = games.total()
+    assert total["games"] == 3 == total["you"] + total["ai"] + total["draws"]
+    assert games.score_of("def456")["counted"] == games.score_of("abc123")["counted"] == 1
+    assert session.recording()["total"] == total
+
+
 def test_a_taken_back_move_makes_it_practice(new_game, games):
     session = new_game(seed=4)
     play_to_the_end(session, stop_after=20)

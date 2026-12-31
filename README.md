@@ -25,6 +25,8 @@ Everything else is saved too, with the reason it doesn't count. The **My games**
 
 The plan is 10 games against the current version as a starting line, then 20 against each new one. The goal is that you win at most 2 of 20. After a counted game, the start page lines up the next one and switches your color, so red and blue stay even.
 
+When a set is finished, the start page moves on to the next version, and that one's count starts at 0. Nothing is erased: the total at the top covers every game you've ever finished, and "My games" keeps the score against each version.
+
 Your games score the AI. They are never training data, and every file says so.
 
 If this laptop has the project's Google Drive folder, the games are copied there too, so the Mac mini can read them.
