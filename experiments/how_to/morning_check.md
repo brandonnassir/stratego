@@ -2,7 +2,7 @@
 
 A scheduled task runs this each morning, while the Mac mini is awake with the Claude app open. It never changes a plan or a result, and it never deletes anything.
 
-The project folder is `Dev/Github/stratego` on the Mac mini. This repository is its `gpt_agent/` folder.
+The project folder is `Dev/Github/stratego` on the Mac mini. This repository is its `phase_19_onward/` folder.
 
 ## 1. Compare the folder with the page
 
@@ -17,7 +17,7 @@ List as missing:
 - A `scores.csv` or `result.md` in a folder whose Results on the page still say nothing has been reported.
 - Any file in `waiting_for_the_page/`, one folder above this repository.
 
-Don't list `README.md` files, `how_to/` or `replaced_plans/`.
+Don't list `README.md` files, `how_to/`, or `2026-10-14_replaced_plan.md` in `phase19/other_tests/`.
 
 ## 2. Back up his words
 

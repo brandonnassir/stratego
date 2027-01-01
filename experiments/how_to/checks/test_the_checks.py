@@ -55,7 +55,7 @@ def main():
         print("Before a run")
         expect("a run with no record is stopped", bash(".venv/bin/python scripts/phase19_train_basics.py --boards A"), 2)
         expect("a run started as a module is stopped", bash("nohup .venv/bin/python -m stratego.training.phase19.warm_start &"), 2)
-        expect("a run after cd is stopped", bash("cd gpt_agent && python3 scripts/run_phase20_training.py"), 2)
+        expect("a run after cd is stopped", bash("cd phase_19_onward && python3 scripts/run_phase20_training.py"), 2)
         expect("a script kept under experiments is stopped", bash("python3 experiments/phase19/2_new_basics/make_games.py"), 2)
         expect("a run behind caffeinate is stopped", bash("caffeinate -i nice -n 10 python scripts/phase19_train_basics.py"), 2)
         expect("a run with its record goes ahead", bash("RUN_RECORD=%s .venv/bin/python scripts/phase19_train_basics.py --boards A" % rec), 0)

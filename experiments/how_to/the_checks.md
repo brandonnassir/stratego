@@ -20,7 +20,7 @@ If a check stops you, fix the record. Don't work around the check.
 
 Claude Code reads its checks from a file named `.claude/settings.json` in the folder a session starts in. Two ready-made copies are kept in `checks/`, one for each folder a session might start in. Brandon turns the checks on by copying them into place, once, in the Mac mini's Terminal:
 
-    cd ~/Dev/Github/stratego && mkdir -p .claude gpt_agent/.claude && cp gpt_agent/experiments/how_to/checks/settings_for_the_folder_above.json .claude/settings.json && cp gpt_agent/experiments/how_to/checks/settings_for_this_repository.json gpt_agent/.claude/settings.json
+    cd ~/Dev/Github/stratego && mkdir -p .claude phase_19_onward/.claude && cp phase_19_onward/experiments/how_to/checks/settings_for_the_folder_above.json .claude/settings.json && cp phase_19_onward/experiments/how_to/checks/settings_for_this_repository.json phase_19_onward/.claude/settings.json
 
 A chat on claude.ai can't do this step for him. Its tools aren't allowed to write inside a `.claude` folder.
 

@@ -1,6 +1,6 @@
 # Experiments: Phase 19 onward
 
-Everything the project has done since Phase 19 opened is kept here. Phases 1 to 18 are in the older folders (`reports/`, `instructions/`, `checkpoints/` and the rest), and they stay exactly where they are.
+Everything the project has done since Phase 19 opened is kept here. Phases 1 to 18 are in `phases_1_to_18/`, a closed folder beside this repository on the Mac mini. On GitHub they are under the marker `end_of_phase_18`.
 
 ## Where the written record is
 
@@ -19,10 +19,12 @@ This folder holds what the page points to: plans saved when Brandon said go, run
         4_setup_model/
         5_together/
         6_long_game/
-        other_tests/           one dated folder for each test outside the six steps
-        replaced_plans/        earlier plans, kept for reference
+        other_tests/           Phase 19 only: tests outside the six steps, and October's replaced plan
 
-Phase 20 gets a `phase20/` folder with the same layout when Brandon approves its plan.
+Phase 20 gets a `phase20/` folder when Brandon approves its plan. From Phase 20 on, a phase folder holds numbered step folders only:
+
+- A test that isn't in the plan becomes the next numbered step once Brandon says yes.
+- If a step's plan is replaced after his go, the old plan file stays in the step's folder, with its date and the word "replaced" in its name.
 
 ## Inside every step or test folder
 
@@ -72,3 +74,15 @@ Brandon decided this on December 31, 2026, in answer to 16 questions:
 14. A phase is one plan. Phase 20 starts when he approves the next plan.
 15. The test of 100 random bot styles is set aside.
 16. He asked to see the full list of changes first, and approved it the same day.
+
+## Changed on January 1, 2027
+
+Brandon split the project into two folders, in answer to nine questions:
+
+1. This repository is now the folder `phase_19_onward`. Phases 1 to 18 are in `phases_1_to_18`, beside it. The name `gpt_agent` is gone.
+2. The tests of the code stay here, with the tests of the setup library and of Phase 8's training. The 67 test files that check old records went to the old folder.
+3. The old folder keeps a frozen copy of the code and the tests, so it still runs by itself.
+4. The few old files the code still reads were copied here, to where the code looks for them. The repository's `README.md` lists them.
+5. `stratego_project_docs` is now `design_docs`. Its three history files went to the old folder.
+6. `other_tests` now also holds October's replaced plan. Both are for Phase 19 only. Later phases have numbered steps only.
+7. On GitHub, the marker `end_of_phase_18` keeps everything from Phases 1 to 18, and the old folders left the `phase19` branch.

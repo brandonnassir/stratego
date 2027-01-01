@@ -11,4 +11,4 @@ Not in this folder:
 
 - **All 6,000 games, move by move:** `/Volumes/Brandon_Washington/stratego_phase19/two_rules/games.jsonl`, on the external drive. They stay there because the scores file records that exact place.
 - **The code:** `scripts/phase19_two_rules.py` and `stratego/evaluation/phase19/`.
-- **The plan it ran under:** [`replaced_plans/2026-10-14_plan.md`](../../replaced_plans/2026-10-14_plan.md), since replaced.
+- **The plan it ran under:** [`2026-10-14_replaced_plan.md`](../2026-10-14_replaced_plan.md), since replaced.

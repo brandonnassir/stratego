@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/gpt_agent/experiments/how_to/checks/at_the_start.py\"", "timeout": 20 }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/phase_19_onward/experiments/how_to/checks/at_the_start.py\"", "timeout": 20 }
         ]
       }
     ],
@@ -11,14 +11,14 @@
       {
         "matcher": "Bash",
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/gpt_agent/experiments/how_to/checks/before_a_run.py\"", "timeout": 20 }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/phase_19_onward/experiments/how_to/checks/before_a_run.py\"", "timeout": 20 }
         ]
       }
     ],
     "Stop": [
       {
         "hooks": [
-          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/gpt_agent/experiments/how_to/checks/before_finishing.py\"", "timeout": 20 }
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/phase_19_onward/experiments/how_to/checks/before_finishing.py\"", "timeout": 20 }
         ]
       }
     ]
