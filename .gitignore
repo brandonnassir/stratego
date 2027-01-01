@@ -119,3 +119,7 @@ artifacts/phase18
 # rule above still applies inside it.
 output/phase18/worktrees
 output/phase18/runtime
+
+# Claude Code's own folder stays on this machine. The settings that turn on the
+# project's checks are kept in experiments/how_to/checks/ and copied into place.
+.claude/

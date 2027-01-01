@@ -10,7 +10,8 @@ with Phase 8 playing greedily, once under the old rules and once under the new:
   phase8_vs_bots    each board twice, colours swapped, against one of nine handcrafted
                     bots assigned round-robin by board (random_legal is left out)
 
-Game records go to the external drive; a summary goes to reports/phase19/.
+Game records go to the external drive; a summary goes to
+experiments/phase19/other_tests/2026-10-14_two_rules/.
 Re-running resumes: games already in the output file are not played again.
 
   .venv/bin/python scripts/phase19_two_rules.py [--boards N] [--workers N] [--out DIR]
@@ -52,7 +53,7 @@ BOTS = (
     "stress_chaos",
 )
 DEFAULT_OUT = "/Volumes/Brandon_Washington/stratego_phase19/two_rules"
-REPORT = ROOT / "reports/phase19/two_rules_results.json"
+REPORT = ROOT / "experiments/phase19/other_tests/2026-10-14_two_rules/two_rules_results.json"
 
 
 def bot_seed(board: int, colour: str, bot: str) -> int:

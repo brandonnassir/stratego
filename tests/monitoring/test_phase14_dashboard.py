@@ -347,7 +347,8 @@ class TestMirroredContract:
         assert Path(ours.hot_root) == accepted.hot_root
 
 
-#: Files the Phase 19 rules change edited on purpose (reports/phase19/LOG.md).
+#: Files the Phase 19 rules change edited on purpose
+#: (experiments/phase19/other_tests/2026-10-14_two_rules/LOG.md).
 PHASE19_RULES_CHANGE = {
     "stratego/engine/constants.py",
     "stratego/engine/legal_moves.py",

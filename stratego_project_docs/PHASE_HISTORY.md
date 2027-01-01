@@ -476,7 +476,8 @@ Distinct from §12. This is the work actually executed under the number 17.
 > `6c35c0d` on branch `phase18/g3-stage6b-harness` (`reports/phase18/g3_pilot/`),
 > followed by eight informal operator addenda (`reports/phase18/addenda/`). This
 > section was never updated afterwards and is left as written. Phase 19 work is
-> logged in `reports/phase19/LOG.md`.
+> logged in `experiments/phase19/other_tests/2026-10-14_two_rules/LOG.md`
+> (moved there from `reports/phase19/` on 2026-12-31).
 
 - **Purpose:** produce a fresh Phase 8 C1 warmstart whose policy/value/belief
   learner is integrated with a *beneficial* learned setup policy, correcting the

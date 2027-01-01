@@ -16,11 +16,28 @@ its ruleset.
 
 ---
 
+## Phase 19 onward: start here
+
+**From Phase 19 on, the written record is not in this repository.** The plan,
+Brandon's decisions and what each result means are kept on the Stratego AI tracker
+page on claude.ai, which is private to him. This repository keeps the code and
+the files that page points to, under [`experiments/`](experiments/README.md):
+plans saved when he says go, run records, scores and result write-ups.
+
+Everything below this section describes Phases 1 to 18 and is left as it was
+written. `stratego_project_docs/STATUS.md` is the status of those phases only.
+
+Three earlier Phase 19 plans were replaced. They are listed in
+[`experiments/phase19/replaced_plans/`](experiments/phase19/replaced_plans/README.md):
+the September 10 planning brief, the October 14 plan, and the December 29 draft.
+
+---
+
 ## 1. Where the authoritative documentation lives
 
 | Document | What it is |
 |---|---|
-| [`stratego_project_docs/STATUS.md`](stratego_project_docs/STATUS.md) | **Canonical current status — the single source of truth.** What is accepted, what is engineering-only, what is pending, what is authorized. |
+| [`stratego_project_docs/STATUS.md`](stratego_project_docs/STATUS.md) | **Canonical status for Phases 1 to 18.** What is accepted, what is engineering-only, what is pending, what is authorized. From Phase 19 on, see the section above. |
 | [`stratego_project_docs/PHASE_HISTORY.md`](stratego_project_docs/PHASE_HISTORY.md) | Actual chronology of Phases 1–16, and how it diverged from the original plan's numbering. |
 | [`stratego_project_docs/EVIDENCE_INDEX.md`](stratego_project_docs/EVIDENCE_INDEX.md) | Every major artifact, classified: accepted / engineering / incomplete / superseded / contaminated / pending / historical. |
 | [`stratego_project_docs/EXPERIMENT_FRAMEWORK.md`](stratego_project_docs/EXPERIMENT_FRAMEWORK.md) | Rules every future model/training experiment must follow, and the run-naming problem for the next buildout. |

@@ -1,7 +1,9 @@
 # Project status — canonical source of truth
 
 > **2026-10-14:** sections 11 and 14 predate the Phase 18 G3 result (failed,
-> 2026-09-04) and Phase 19. See the note in section 14 and `reports/phase19/LOG.md`.
+> 2026-09-04) and Phase 19. See the note in section 14 and
+> `experiments/phase19/other_tests/2026-10-14_two_rules/LOG.md` (moved there from
+> `reports/phase19/` on 2026-12-31). From Phase 19 on, see `experiments/README.md`.
 
 **Written 2026-08-27. Updated 2026-08-31 by Phase 18 Agent 1** (§13, §14, and the
 Phase 17 entries in §9 and §11). This file is the single place that answers "what is
@@ -552,7 +554,8 @@ carry this as a regression case.
 > `6c35c0d` on branch `phase18/g3-stage6b-harness` (`reports/phase18/g3_pilot/`),
 > followed by eight informal operator addenda (`reports/phase18/addenda/`). This
 > section was never updated afterwards and is left as written. Phase 19 work is
-> logged in `reports/phase19/LOG.md`.
+> logged in `experiments/phase19/other_tests/2026-10-14_two_rules/LOG.md`
+> (moved there from `reports/phase19/` on 2026-12-31).
 
 **Gate G1 is CLOSED (P18-D003 accepted 2026-09-02). Gate G2 is CLOSED
 (2026-09-02).** Its two halves are both accepted: `P18-D004` = `REVISE`, accepted
