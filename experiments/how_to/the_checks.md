@@ -12,6 +12,8 @@ Three checks run by themselves in every Claude Code session started in this repo
 | Before a command runs | Stops a run that has no written record. See `start_a_run.md` |
 | Before a session finishes its turn | Sends it back if a run's record has no page entry, or a run has ended and isn't on the page yet |
 
+The launcher, `scripts/start_run.py`, asks for the same record before a run, and it works outside Claude Code too. See `start_a_run.md`.
+
 They're a strong nudge, not a lock. Claude Code lets a session finish once the last check has sent it back eight times in a row.
 
 If a check stops you, fix the record. Don't work around the check.

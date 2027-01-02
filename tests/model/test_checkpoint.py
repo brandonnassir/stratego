@@ -420,3 +420,28 @@ def test_a_model_trained_under_the_phase_19_rules_loads():
     payload = _payload()
     payload["rules_version"] = "stratego_project_v2"
     validate_checkpoint_payload(payload)
+
+
+@pytest.mark.parametrize(
+    "rules_version, asked_for, saved",
+    [
+        ("stratego_project_v1", None, "observation_v2_1_127ch"),
+        ("stratego_project_v2", None, "observation_v2_2_127ch"),
+        ("stratego_project_v2", "observation_v2_1_127ch", "observation_v2_1_127ch"),
+    ],
+)
+def test_a_model_says_which_notes_it_was_trained_on(tmp_path, model, rules_version, asked_for, saved):
+    """The laptop game reads this name to decide which notes to show it."""
+    path = save_checkpoint(
+        model, tmp_path / "model.pt", rules_version=rules_version, observation_version=asked_for
+    )
+    _, metadata = load_checkpoint(path)
+    assert metadata["observation_version"] == saved
+
+
+def test_a_model_cannot_claim_fair_notes_under_the_old_rules():
+    """Those games never had them, so the label has to be wrong."""
+    payload = _payload()
+    payload["observation_version"] = "observation_v2_2_127ch"
+    with pytest.raises(CheckpointCompatibilityError, match="never had the fair notes"):
+        validate_checkpoint_payload(payload)

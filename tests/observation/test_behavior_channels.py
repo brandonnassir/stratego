@@ -5,6 +5,8 @@ Covers `06_observation_v2_127ch.md` section 10 (formal definitions) and
 recency, context encoding, actor-knew flag and retrospective reinterpretation).
 """
 
+from dataclasses import replace
+
 import pytest
 
 from stratego.engine.constants import (
@@ -14,6 +16,7 @@ from stratego.engine.constants import (
     BEHAVIOR_THREAT,
     BEHAVIOR_WAS_PROTECTED,
     BLUE,
+    EVALUATION_RULES_V2,
     RED,
     RulesConfig,
 )
@@ -310,16 +313,30 @@ def test_no_declined_attack_when_the_attack_is_actually_played():
     assert state.behavior_event(attacker.piece_id, BEHAVIOR_DECLINED_ATTACK) is None
 
 
-def test_no_declined_attack_for_an_immovable_piece():
+@pytest.mark.parametrize("piece", ["bomb", "flag"])
+@pytest.mark.parametrize(
+    "rules, noted",
+    [
+        (EVALUATION_RULES_V2, True),  # fair notes: blue can't tell it couldn't attack
+        (replace(EVALUATION_RULES_V2, old_notes=True), False),
+        (LOOSE_RULES, False),  # stratego_project_v1 keeps the old notes, hint and all
+    ],
+)
+def test_a_declined_attack_by_a_bomb_or_flag_is_recorded_only_with_fair_notes(piece, rules, noted):
+    spare_flag = {} if piece == "flag" else {"a1": "flag"}
     state = make_position(
-        red={"e3": "bomb", "c3": "miner", "a1": "flag"},
+        red={"e3": piece, "c3": "miner", **spare_flag},
         blue={"e4": "sergeant", "j10": "flag"},
         acting_player=RED,
-        rules=LOOSE_RULES,
+        rules=rules,
     )
-    bomb = piece_at(state, "e3")
+    still = piece_at(state, "e3")
+    target = piece_at(state, "e4")
     play(state, "c3 c4")
-    assert state.behavior_event(bomb.piece_id, BEHAVIOR_DECLINED_ATTACK) is None
+    event = state.behavior_event(still.piece_id, BEHAVIOR_DECLINED_ATTACK)
+    assert (event is not None) == noted
+    if noted:
+        assert event.counterpart_piece_id == target.piece_id
 
 
 def test_no_declined_attack_when_no_opponent_is_adjacent():

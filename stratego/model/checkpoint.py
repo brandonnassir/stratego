@@ -41,7 +41,8 @@ them, so the configuration is what is compared.
     model_architecture_id       "integration_model_v1" | "stratego_transformer_v1"
     model_contract_version      "model_contract_v2"
     rules_version               "stratego_project_v1"
-    observation_version         "observation_v2_1_127ch"
+    observation_version         "observation_v2_1_127ch", or "observation_v2_2_127ch" for
+                                a model trained on the fair notes (Phase 19 on)
     action_encoding_version     "source_destination_10000_v1"
     policy_action_frame         "perspective_normalized_squares"
     engine_action_frame         "absolute_engine_squares"
@@ -69,7 +70,14 @@ from typing import Any
 
 import torch
 
-from ..engine.constants import OBSERVATION_VERSION, RULES_VERSION, SUPPORTED_RULES_VERSIONS
+from ..engine.constants import (
+    OBSERVATION_VERSION,
+    OBSERVATION_VERSION_FAIR_NOTES,
+    RULES_VERSION,
+    SUPPORTED_OBSERVATION_VERSIONS,
+    SUPPORTED_RULES_VERSIONS,
+    observation_version_for,
+)
 from .architecture_configs import (
     ARCHITECTURE_FAMILY,
     CANDIDATES,
@@ -267,6 +275,7 @@ def build_checkpoint_payload(
     training_metrics: "Mapping[str, Any] | None" = None,
     creation_timestamp: str | None = None,
     rules_version: str = RULES_VERSION,
+    observation_version: str | None = None,
 ) -> dict:
     """Assemble the payload for `model` without writing anything.
 
@@ -276,11 +285,21 @@ def build_checkpoint_payload(
     `rules_version` records the rules the model was trained under: v1 for every
     model before Phase 19, `stratego_project_v2` for one trained with the two
     repetition rules on.
+
+    `observation_version` records the notes it was trained on, which decides the
+    notes it is shown when it plays. Left out, it is what the engine writes under
+    `rules_version`; pass `RulesConfig.observation_version` if the training games
+    used `old_notes`.
     """
     if rules_version not in SUPPORTED_RULES_VERSIONS:
         raise CheckpointError(
             f"rules_version {rules_version!r} is not one of {SUPPORTED_RULES_VERSIONS}"
         )
+    if observation_version is None:
+        observation_version = observation_version_for(rules_version)
+    problem = _notes_problem(rules_version, observation_version)
+    if problem:
+        raise CheckpointError(problem)
     if not isinstance(model, StrategoModel):
         raise CheckpointError(
             f"expected a StrategoModel, got {type(model).__name__}"
@@ -301,7 +320,7 @@ def build_checkpoint_payload(
         "model_architecture_id": model.architecture_id,
         "model_contract_version": MODEL_CONTRACT_VERSION,
         "rules_version": rules_version,
-        "observation_version": OBSERVATION_VERSION,
+        "observation_version": observation_version,
         "action_encoding_version": ACTION_ENCODING_VERSION,
         "policy_action_frame": POLICY_ACTION_FRAME,
         "engine_action_frame": ENGINE_ACTION_FRAME,
@@ -362,6 +381,18 @@ def _expected_versions() -> dict[str, str]:
         "observation_version": OBSERVATION_VERSION,
         "action_encoding_version": ACTION_ENCODING_VERSION,
     }
+
+
+def _notes_problem(rules_version: str, observation_version: str) -> "str | None":
+    """Why a model can't have been trained on these notes, or None if it can."""
+    if observation_version not in SUPPORTED_OBSERVATION_VERSIONS:
+        return (
+            f"observation_version {observation_version!r} is not one of "
+            f"{SUPPORTED_OBSERVATION_VERSIONS}"
+        )
+    if rules_version == RULES_VERSION and observation_version == OBSERVATION_VERSION_FAIR_NOTES:
+        return f"{RULES_VERSION} games never had the fair notes of {observation_version}"
+    return None
 
 
 def _expected_frames() -> dict[str, str]:
@@ -495,6 +526,13 @@ def validate_checkpoint_payload(payload: Any, *, source: str = "<memory>") -> di
             # action encoding are identical, and the engine's legal-move mask
             # enforces whichever rules the game uses.
             continue
+        if field == "observation_version" and actual in SUPPORTED_OBSERVATION_VERSIONS:
+            problem = _notes_problem(payload["rules_version"], actual)
+            if problem is None:
+                # Same channels, different notes. Whoever seats the model has to show
+                # it the kind it names; see `stratego.engine.snapshot.with_old_notes`.
+                continue
+            raise CheckpointCompatibilityError(f"{source}: {problem}")
         if actual != expected:
             raise CheckpointCompatibilityError(
                 f"{source}: checkpoint {field} is {actual!r} but this build requires "

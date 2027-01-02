@@ -7,6 +7,11 @@ square index, which makes every channel mirror-exact under perspective
 normalization. See `behavior.py` for the rule and the Phase Two Point One
 section of `reports/phase_2_implementation_report.md` for the rationale.
 
+`observation_v2_2_127ch` (Phase 19) is built by the same code from the same 127
+channels. Only what the engine recorded differs: bombs and flags get the
+declined-attack event too, so a missing one no longer gives them away. Ask
+`state.rules.observation_version` which of the two a position holds.
+
 Specification sources:
 
 - `06_observation_v2_127ch.md` (authoritative channel contract, now defining

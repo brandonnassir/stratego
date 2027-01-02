@@ -27,6 +27,7 @@ import statistics
 import sys
 import time
 from collections import Counter, defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,7 +95,8 @@ def _init_worker():
 
     _WORKER["boards"] = baseline_boards()
     _WORKER["phase8"] = NeuralSeat("phase8", PHASE8_EXPORT)
-    _WORKER["rules"] = {"old": EVALUATION_RULES, "new": EVALUATION_RULES_V2}
+    # This ran in October, before the bomb fix, so its games keep the old notes.
+    _WORKER["rules"] = {"old": EVALUATION_RULES, "new": replace(EVALUATION_RULES_V2, old_notes=True)}
     _WORKER["bots"] = {bot: build_policy(bot) for bot in BOTS}
 
 

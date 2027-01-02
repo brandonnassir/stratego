@@ -10,6 +10,11 @@ Every function here works from public geometry only: squares, ownership,
 adjacency and stable piece identifiers. No detection decision reads a hidden
 `true_type`, which is invariant 11 of `08_internal_state_spec.md` section 18.
 
+The one exception is the old form of the declined-attack event. Until Phase 19 it
+skipped bombs and flags, so a missing event gave them away. That form is kept for
+AIs trained on it (`observation_v2_1_127ch`). `observation_v2_2_127ch` records the
+event for every piece.
+
 Counterpart selection
 ---------------------
 When several counterparts qualify for the same event, the one with the lowest
@@ -34,6 +39,7 @@ from .constants import (
     BEHAVIOR_PROTECT,
     BEHAVIOR_THREAT,
     BEHAVIOR_WAS_PROTECTED,
+    OBSERVATION_VERSION_FAIR_NOTES,
 )
 from .coordinates import NEIGHBOURS, PERSPECTIVE_TABLES, are_adjacent
 from .legal_moves import adjacent_attack_opportunities
@@ -90,10 +96,13 @@ def capture_pre_move_context(
     # -- declined attacks (06 section 10.3) --------------------------------
     # Every legal adjacent attack that exists at turn start and is not the
     # action actually chosen counts as declined for the piece that could have
-    # made it, whether or not that piece is the one that moves.
+    # made it, whether or not that piece is the one that moves. With fair notes,
+    # bombs and flags count as pieces that could have: the opponent can't tell.
     declined_attacks: dict[int, int] = {}
     square_key = normalized_square_key(state, player)
-    for actor_id, target_ids in adjacent_attack_opportunities(state, player).items():
+    fair_notes = state.rules.observation_version == OBSERVATION_VERSION_FAIR_NOTES
+    opportunities = adjacent_attack_opportunities(state, player, every_piece=fair_notes)
+    for actor_id, target_ids in opportunities.items():
         actor_square = state.pieces[actor_id].current_square
         declined = [
             target_id

@@ -272,6 +272,7 @@ class Phase15SearchPlayer:
 
         from ...engine.legal_moves import legal_action_mask, legal_actions
         from ...engine.observation import build_observation
+        from ...engine.snapshot import with_old_notes
         from ...model.policy_adapter import (
             DECISION_MODE_GREEDY,
             prepare_legality,
@@ -282,6 +283,7 @@ class Phase15SearchPlayer:
             observation_to_tokens,
         )
 
+        state = with_old_notes(state)  # every model this player uses was trained on them
         legal = list(legal_actions(state)) if legal is None else list(legal)
         name = move_model or self.mode_move_model(self.mode)
         model = self.models.move_models[name].model
@@ -311,7 +313,9 @@ class Phase15SearchPlayer:
     ) -> Phase15PlayerDecision:
         """One capped decision that always returns a legal move."""
         from ...engine.legal_moves import legal_actions
+        from ...engine.snapshot import with_old_notes
 
+        state = with_old_notes(state)  # every model this player uses was trained on them
         mode = self.mode if mode is None else self.check_mode(mode)
         legal = list(legal_actions(state)) if legal is None else list(legal)
         if not legal:

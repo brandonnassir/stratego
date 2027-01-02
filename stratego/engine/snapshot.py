@@ -14,8 +14,15 @@ byte-identical state, which the round-trip tests use.
 
 import json
 from collections import deque
+from dataclasses import replace
 
-from .constants import RECENT_MOVE_WINDOW, RulesConfig
+from .constants import (
+    BEHAVIOR_DECLINED_ATTACK,
+    IMMOVABLE_TYPES,
+    OBSERVATION_VERSION,
+    RECENT_MOVE_WINDOW,
+    RulesConfig,
+)
 from .pieces import PieceRecord
 from .state import BehaviorEvent, GameState, RecentMove
 
@@ -158,6 +165,27 @@ def clone_state(state: GameState) -> GameState:
     return restore_snapshot(create_snapshot(state, include_history=True))
 
 
+def with_old_notes(state: GameState) -> GameState:
+    """The same position with the notes an AI trained before the bomb fix expects.
+
+    Lets an old AI and a new one play the same game, each reading its own kind.
+    A game that already has the old notes is returned as it is. Otherwise this is
+    a copy that carries on with the old notes, so the old AI can also look ahead
+    from it. The copy has no move log.
+    """
+    if state.rules.observation_version == OBSERVATION_VERSION:
+        return state
+    snapshot = create_snapshot(state)
+    snapshot["rules"] = replace(state.rules, old_notes=True)
+    snapshot["behavior_memory"] = tuple(
+        entry
+        for entry in snapshot["behavior_memory"]
+        if entry[1] != BEHAVIOR_DECLINED_ATTACK
+        or state.pieces[entry[0]].true_type not in IMMOVABLE_TYPES
+    )
+    return restore_snapshot(snapshot)
+
+
 def snapshot_to_json(snapshot: dict) -> str:
     """Serialise a snapshot to JSON, used for the storage baseline measurement."""
     payload = dict(snapshot)
@@ -172,4 +200,6 @@ def snapshot_to_json(snapshot: dict) -> str:
         "continuous_chasing_rule_enabled": rules.continuous_chasing_rule_enabled,
         "context": rules.context,
     }
+    if rules.old_notes:
+        payload["rules"]["old_notes"] = True
     return json.dumps(payload, separators=(",", ":"), default=list)

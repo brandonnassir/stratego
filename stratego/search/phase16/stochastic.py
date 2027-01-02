@@ -38,6 +38,7 @@ from dataclasses import dataclass, replace
 
 import numpy as np
 
+from ...engine.snapshot import with_old_notes
 from ..phase12.contract import Phase12SearchError, Phase12SearchTimeout
 from ..phase15.contract import (
     Pairing,
@@ -340,6 +341,7 @@ class StochasticSeat:
         return self.engine.choose_action(state, seed=seed, deadline=deadline)
 
     def decide(self, state, legal, spec, plan):
+        state = with_old_notes(state)  # every model this player uses was trained on them
         seed = search_seed_for(plan.board_id, int(state.total_moves))
         started = time.perf_counter()
         deadline = None if self.time_cap is None else started + self.time_cap
@@ -593,6 +595,7 @@ class Phase16VariedPlayer:
     ) -> Phase16PlayerDecision:
         from ...engine.legal_moves import legal_actions
 
+        state = with_old_notes(state)  # every model this player uses was trained on them
         mode = self.check_mode(mode)
         legal = list(legal_actions(state)) if legal is None else list(legal)
         if not legal:

@@ -245,6 +245,14 @@ OBSERVATION_VERSION = "observation_v2_1_127ch"
 # unchanged; only the behavioural counterpart tie-break differs, which is enough
 # to require a new identifier under `06_observation_v2_1_127ch` section 1.
 SUPERSEDED_OBSERVATION_VERSIONS = ("observation_v1_68ch", "observation_v2_127ch")
+#: The same 127 channels with the bomb hint gone (Phase 19, step 1). When a piece
+#: stands next to an enemy and doesn't attack, the engine notes it. Under
+#: `observation_v2_1_127ch` bombs and flags never got that note, so a hidden piece
+#: without one had to be a bomb or the flag, and AIs learned to use that. Here
+#: every piece gets the note. Both stay supported: an AI has to be shown the kind
+#: of notes it was trained on. `RulesConfig.observation_version` says which a game has.
+OBSERVATION_VERSION_FAIR_NOTES = "observation_v2_2_127ch"
+SUPPORTED_OBSERVATION_VERSIONS = (OBSERVATION_VERSION, OBSERVATION_VERSION_FAIR_NOTES)
 REPLAY_VERSION = "replay_v1"
 EVENT_SCHEMA_VERSION = "event_schema_v1"
 #: 1.2.0 is a correctness bug fix to the reference implementation, not a rule
@@ -287,6 +295,14 @@ class RulesConfig:
     two_square_rule_enabled: bool = False
     continuous_chasing_rule_enabled: bool = False
     context: str = "training"
+    #: Play `stratego_project_v2` with the notes as they were before the bomb fix,
+    #: for an AI trained on them. `stratego_project_v1` always has the old notes.
+    old_notes: bool = False
+
+    @property
+    def observation_version(self) -> str:
+        """Which notes the engine writes in this game, by the name models carry."""
+        return observation_version_for(self.rules_version, self.old_notes)
 
     def __post_init__(self) -> None:
         # Both repetition rules are excluded from `stratego_project_v1` by
@@ -307,12 +323,25 @@ class RulesConfig:
                 f"excluded from {RULES_VERSION}; use rules version "
                 f"{RULES_VERSION_V2} to play with them."
             )
+        if self.old_notes and self.rules_version != RULES_VERSION_V2:
+            raise ValueError(f"{self.rules_version} always has the old notes; leave old_notes out")
         if self.battleless_move_limit <= 0:
             raise ValueError("battleless_move_limit must be positive")
         if self.absolute_move_limit <= 0:
             raise ValueError("absolute_move_limit must be positive")
         if self.first_player not in PLAYERS:
             raise ValueError("first_player must be RED or BLUE")
+
+
+def observation_version_for(rules_version: str, old_notes: bool = False) -> str:
+    """The notes a rules identity writes: fair under v2, unless the old ones are asked for.
+
+    v1 is the identity of every model trained before Phase 19, so it keeps the
+    old notes and every game stored under it still replays to the same inputs.
+    """
+    if rules_version == RULES_VERSION_V2 and not old_notes:
+        return OBSERVATION_VERSION_FAIR_NOTES
+    return OBSERVATION_VERSION
 
 
 # Project defaults from `08_internal_state_spec.md` section 3.

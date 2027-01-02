@@ -233,6 +233,8 @@ class EvaluationSchedule:
                 "two_square_rule_enabled": self.rules.two_square_rule_enabled,
                 "continuous_chasing_rule_enabled": self.rules.continuous_chasing_rule_enabled,
                 "context": self.rules.context,
+                # Only written when it is on, so older schedules are unchanged.
+                **({"old_notes": True} if self.rules.old_notes else {}),
             },
             "matches": [match.to_dict() for match in self.matches],
         }

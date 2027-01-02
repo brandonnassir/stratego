@@ -2,7 +2,12 @@
 
 ## 1. Status
 
-**Status:** Approved. Current authoritative version is `observation_v2_1_127ch`.
+**Status:** Approved. Two versions are in use. They have the same 127 channels and differ only in section 10.3.
+
+- `observation_v2_1_127ch`: every model trained before Phase 19, and every game under `stratego_project_v1`.
+- `observation_v2_2_127ch`: models trained from Phase 19 on, under `stratego_project_v2`. Added on January 1, 2027, in Phase 19's step 1. Section 10.3.1 says what changed and why.
+
+Everything below describes both, unless it says otherwise.
 
 This document is the authoritative model-observation contract for the first Stratego system.
 
@@ -481,6 +486,14 @@ The piece \(P\) does not have to be the piece moved that turn.
 If multiple legal adjacent attacks were declined by the same piece, choose the counterpart occupying the lowest **normalized** board-square index at the start of the turn, as defined in section 10.6.
 
 The selection rule must not inspect hidden piece types.
+
+### 10.3.1 Bombs and flags (`observation_v2_2_127ch`)
+
+Condition 2 above gives hidden pieces away. A bomb or flag never records the event, so an opponent's piece that stood next to an enemy and has no event must be one of the two. Models trained by playing themselves learned to use that.
+
+`observation_v2_2_127ch` drops conditions 2 and 3 for bombs and flags: every living piece with an enemy orthogonally adjacent at the start of its owner's turn records the event, unless that piece made the attack. That is what a person at the board could write down.
+
+A model has to be shown the version it was trained on. In one test on December 29, 2026, the strongest model fell from 85% to 67% against the `strategic` bot when it was given the new notes. `RulesConfig.observation_version` says which version a game has. `stratego.engine.snapshot.with_old_notes` shows a `v2_2` game to a `v2_1` model. The opposite is refused.
 
 ## 10.4 Protect
 

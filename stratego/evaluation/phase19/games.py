@@ -28,7 +28,14 @@ from dataclasses import asdict, dataclass
 
 import torch
 
-from ...engine.constants import BEHAVIOR_EVADE, BEHAVIOR_THREAT, BLUE, RED, TERMINAL_OPPONENT_NO_LEGAL_MOVE
+from ...engine.constants import (
+    BEHAVIOR_EVADE,
+    BEHAVIOR_THREAT,
+    BLUE,
+    OBSERVATION_VERSION,
+    RED,
+    TERMINAL_OPPONENT_NO_LEGAL_MOVE,
+)
 from ...engine.events import EVENT_BEHAVIOR
 from ...engine.legal_moves import legal_actions, physically_possible_actions
 from ...engine.observation import build_observation
@@ -38,6 +45,7 @@ from ...engine.repetition_rules import (
     update_chase_state,
 )
 from ...engine.replay import terminal_result_label
+from ...engine.snapshot import with_old_notes
 from ...engine.state import create_game
 from ...engine.transition import apply_action
 from ...model.action_frame import absolute_legal_actions_to_model, model_action_to_absolute
@@ -60,7 +68,11 @@ class SideStats:
 
 
 class NeuralSeat:
-    """A model checkpoint playing its highest-scoring legal move, on the CPU."""
+    """A model checkpoint playing its highest-scoring legal move, on the CPU.
+
+    It reads the kind of notes it was trained on. In a game with fair notes, an
+    older model is shown the old ones, so old and new models can share a game.
+    """
 
     kind = "neural"
 
@@ -70,8 +82,13 @@ class NeuralSeat:
         model.eval()
         self.model = model
         self.metadata = metadata
+        self.reads = metadata["observation_version"]
 
     def logits(self, state) -> torch.Tensor:
+        if self.reads == OBSERVATION_VERSION:
+            state = with_old_notes(state)
+        elif self.reads != state.rules.observation_version:
+            raise ValueError(f"{self.label} was trained on fair notes, and this game has the old ones")
         observation = build_observation(state, state.acting_player)
         batch = observation_batch_from_numpy(observation, dtype=torch.float32, device="cpu")
         with torch.no_grad():

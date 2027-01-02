@@ -1092,6 +1092,13 @@ def run_neural_schedule(
             "a single run must use one rules configuration; this schedule mixes "
             f"{len(rules_set)}"
         )
+    gives = specs[0].rules.observation_version
+    reads = owner.metadata.get("observation_version", gives)
+    if reads != gives:
+        raise NeuralEvaluationError(
+            f"this model was trained on {reads} inputs and these games give {gives}; "
+            "it would misread the notes about pieces that didn't attack"
+        )
 
     reference = policy_ref if policy_ref is not None else _infer_policy_ref(specs)
     _require_reference_present(specs, reference)

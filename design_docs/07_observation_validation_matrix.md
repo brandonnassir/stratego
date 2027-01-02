@@ -273,7 +273,7 @@ Important: this must occur even if `P` itself was not moved.
 No declined attack when:
 
 - `P -> Q` is selected;
-- `P` is immovable;
+- `P` is immovable (`observation_v2_1_127ch` only; under `observation_v2_2_127ch` bombs and flags record it too);
 - `Q` is not adjacent;
 - destination attack is illegal for another rule reason.
 

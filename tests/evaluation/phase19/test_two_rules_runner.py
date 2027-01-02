@@ -1,5 +1,7 @@
 """The Phase 19 baseline boards and the game runner behind the `two_rules` run."""
 
+from dataclasses import replace
+
 import pytest
 
 from stratego.engine.constants import (
@@ -104,3 +106,23 @@ def test_the_phase8_model_plays_both_rule_sets_and_replays(boards):
             # New rules: the would-break counters are only kept for old-rules games.
             side = game["sides"]["red"]
             assert side["would_break_two_square"] == side["would_break_chasing"] == 0
+
+
+def test_phase8_reads_its_old_notes_in_a_game_with_fair_ones(boards):
+    """Phase 8 and a new AI can share a game: the moves come out as if the notes were the old ones."""
+    phase8 = NeuralSeat("phase8", PHASE8_EXPORT)
+    red, blue = boards[1].engine_setups()
+    games = [
+        play_game(phase8, BotSeat("strategic_rule_based", 5), red, blue, rules, "test-notes")
+        for rules in (EVALUATION_RULES_V2, replace(EVALUATION_RULES_V2, old_notes=True))
+    ]
+    assert games[0]["actions"] == games[1]["actions"]
+
+
+def test_an_ai_trained_on_fair_notes_is_not_shown_old_ones(boards):
+    from stratego.engine.state import create_game
+
+    newer = NeuralSeat("newer", PHASE8_EXPORT)
+    newer.reads = "observation_v2_2_127ch"
+    with pytest.raises(ValueError, match="trained on fair notes"):
+        newer.logits(create_game(*boards[1].engine_setups(), rules=EVALUATION_RULES))

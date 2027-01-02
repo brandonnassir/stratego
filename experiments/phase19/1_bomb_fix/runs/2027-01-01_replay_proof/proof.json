@@ -1,0 +1,164 @@
+{
+  "games_file": "/Volumes/Brandon_Washington/stratego_phase19/two_rules/games.jsonl",
+  "before": "f436ca1",
+  "laptop": "4d57c98",
+  "swaps": {
+    "fair_notes": {
+      "games": 1000,
+      "bomb_and_sergeant": {
+        "positions": 1420687,
+        "swaps": 12000,
+        "swaps_that_ended_a_game_early": 0,
+        "swaps_the_ai_could_see": 0,
+        "swaps_where_the_hint_could_show": 5499
+      },
+      "flag_and_sergeant": {
+        "positions": 289809,
+        "swaps": 2000,
+        "swaps_that_ended_a_game_early": 0,
+        "swaps_the_ai_could_see": 0,
+        "swaps_where_the_hint_could_show": 810
+      },
+      "all_shuffled": {
+        "positions": 304358,
+        "swaps": 1632,
+        "swaps_that_ended_a_game_early": 0,
+        "swaps_the_ai_could_see": 0,
+        "swaps_where_the_hint_could_show": 586
+      },
+      "examples": []
+    },
+    "old_notes": {
+      "games": 142,
+      "bomb_and_sergeant": {
+        "differences_outside_the_note": 0,
+        "positions": 203038,
+        "positions_that_differ": 24655,
+        "swaps": 1704,
+        "swaps_that_ended_a_game_early": 0,
+        "swaps_the_ai_could_see": 773,
+        "swaps_where_the_hint_could_show": 773
+      },
+      "flag_and_sergeant": {
+        "differences_outside_the_note": 0,
+        "positions": 41003,
+        "positions_that_differ": 4699,
+        "swaps": 284,
+        "swaps_that_ended_a_game_early": 0,
+        "swaps_the_ai_could_see": 113,
+        "swaps_where_the_hint_could_show": 113
+      },
+      "all_shuffled": {
+        "differences_outside_the_note": 0,
+        "positions": 41332,
+        "positions_that_differ": 8484,
+        "swaps": 230,
+        "swaps_that_ended_a_game_early": 0,
+        "swaps_the_ai_could_see": 92,
+        "swaps_where_the_hint_could_show": 92
+      },
+      "examples": [
+        {
+          "game_id": "two_rules-phase8_vs_bots-new-b0005-red",
+          "watcher": 0,
+          "move": 114,
+          "kind": "bomb_and_sergeant",
+          "inputs": [
+            96,
+            97,
+            98
+          ],
+          "parts": [
+            "inputs",
+            "log"
+          ]
+        },
+        {
+          "game_id": "two_rules-phase8_vs_bots-new-b0014-blue",
+          "watcher": 1,
+          "move": 329,
+          "kind": "bomb_and_sergeant",
+          "inputs": [
+            96,
+            97,
+            98
+          ],
+          "parts": [
+            "inputs",
+            "log"
+          ]
+        },
+        {
+          "game_id": "two_rules-phase8_vs_bots-new-b0033-blue",
+          "watcher": 0,
+          "move": 8,
+          "kind": "bomb_and_sergeant",
+          "inputs": [
+            96,
+            97,
+            98
+          ],
+          "parts": [
+            "inputs",
+            "log"
+          ]
+        },
+        {
+          "game_id": "two_rules-phase8_vs_bots-new-b0034-blue",
+          "watcher": 1,
+          "move": 63,
+          "kind": "bomb_and_sergeant",
+          "inputs": [
+            96,
+            97,
+            98
+          ],
+          "parts": [
+            "inputs",
+            "log"
+          ]
+        },
+        {
+          "game_id": "two_rules-phase8_vs_bots-new-b0046-red",
+          "watcher": 0,
+          "move": 94,
+          "kind": "bomb_and_sergeant",
+          "inputs": [
+            96
+          ],
+          "parts": [
+            "inputs",
+            "log"
+          ]
+        }
+      ]
+    }
+  },
+  "same_as_before": {
+    "old rules: now and before the fix": {
+      "games": 1000,
+      "exactly_the_same": 1000
+    },
+    "new rules, old notes: now and before the fix": {
+      "games": 1000,
+      "exactly_the_same": 1000
+    },
+    "new rules, old notes: now and the laptop": {
+      "games": 1000,
+      "exactly_the_same": 1000
+    },
+    "new rules, fair notes: now and the laptop": {
+      "games": 1000,
+      "exactly_the_same": 1000
+    },
+    "a fair game shown to an older AI, and the same game with old notes (inputs only)": {
+      "games": 1000,
+      "exactly_the_same": 1000
+    },
+    "fair notes and old notes, which should differ": {
+      "games": 1000,
+      "exactly_the_same": 15
+    }
+  },
+  "seconds": 90
+}

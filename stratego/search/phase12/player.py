@@ -62,6 +62,7 @@ import torch
 
 from ...engine.legal_moves import legal_action_mask, legal_actions
 from ...engine.observation import build_observation
+from ...engine.snapshot import with_old_notes
 from ...engine.state import GameState
 from ...model.base import StrategoModel
 from ...model.policy_adapter import (
@@ -373,6 +374,7 @@ class Phase12SearchPlayer:
         mode = self.mode if mode is None else check_mode(mode)
         if state.terminal:
             raise Phase12SearchError("a decision was requested for a terminal state")
+        state = with_old_notes(state)  # every model this player uses was trained on them
         legal = legal_actions(state)
         if not legal:
             raise Phase12SearchError("a non-terminal state presented no legal actions")

@@ -468,6 +468,13 @@ class NeuralCheckpointPolicy(Policy):
     # -- decision ----------------------------------------------------------
 
     def decide(self, request: PolicyInput) -> PolicyResult:
+        reads = self.metadata.get("observation_version", request.rules.observation_version)
+        if reads != request.rules.observation_version:
+            raise NeuralPolicyError(
+                f"this model was trained on {reads} inputs and the game gives "
+                f"{request.rules.observation_version}; it would misread the notes about "
+                "pieces that didn't attack"
+            )
         observation = request.require_observation()
         mask = request.require_legal_action_mask()
         # Legality first, in both frames, before a single kernel runs: a

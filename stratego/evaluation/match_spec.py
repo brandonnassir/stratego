@@ -53,7 +53,15 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from ..engine.constants import BLUE, EVALUATION_RULES, PLAYER_NAMES, PLAYERS, RED, RulesConfig
+from ..engine.constants import (
+    BLUE,
+    EVALUATION_RULES,
+    PLAYER_NAMES,
+    PLAYERS,
+    RED,
+    RULES_VERSION_V2,
+    RulesConfig,
+)
 from .policy import PolicyRef
 from .setup_bank import SETUP_BANK_VERSION, SetupBank, SetupPair
 
@@ -84,9 +92,10 @@ def rules_token(rules: RulesConfig) -> str:
     """Canonical text for a rules configuration, for use inside identity hashes.
 
     Every field is included, so a match identifier can never silently mean two
-    different rule sets.
+    different rule sets. `old_notes` only exists under `stratego_project_v2`, and
+    is left out otherwise so that older identifiers stay as they were.
     """
-    return "|".join(
+    token = "|".join(
         (
             rules.rules_version,
             rules.board_geometry_version,
@@ -98,6 +107,9 @@ def rules_token(rules: RulesConfig) -> str:
             f"context={rules.context}",
         )
     )
+    if rules.rules_version == RULES_VERSION_V2:
+        token += f"|old_notes={int(rules.old_notes)}"
+    return token
 
 
 def _hash(payload: str, person: bytes) -> str:

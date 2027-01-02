@@ -10,7 +10,14 @@ import random
 
 import pytest
 
-from stratego.engine.constants import BLUE, EVALUATION_RULES, RED, TRAINING_RULES, RulesConfig
+from stratego.engine.constants import (
+    BLUE,
+    EVALUATION_RULES,
+    EVALUATION_RULES_V2,
+    RED,
+    TRAINING_RULES,
+    RulesConfig,
+)
 from stratego.evaluation.match_spec import (
     DEFAULT_ROOT_SEED,
     EVALUATION_SUITE_VERSION,
@@ -111,11 +118,13 @@ def test_the_rules_configuration_is_fully_covered_by_its_token():
             assert field.name in token
             covered.add(field.name)
             continue
+        # `old_notes` can only be turned on under `stratego_project_v2`.
+        base = EVALUATION_RULES_V2 if field.name == "old_notes" else EVALUATION_RULES
         variant = dataclasses.replace(
-            EVALUATION_RULES,
-            **{field.name: _perturb(getattr(EVALUATION_RULES, field.name))},
+            base,
+            **{field.name: _perturb(getattr(base, field.name))},
         )
-        assert rules_token(variant) != token, f"{field.name} is missing from the token"
+        assert rules_token(variant) != rules_token(base), f"{field.name} is missing from the token"
         covered.add(field.name)
     assert covered == {field.name for field in dataclasses.fields(RulesConfig)}
 

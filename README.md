@@ -46,6 +46,7 @@ These are copies. The originals are in `phases_1_to_18/`, at the same place unde
 | The setup scorer from Phase 10 | `checkpoints/phase10`, a link to the external drive | No |
 | A small model the tests use | `checkpoints/integration_model_v1.pt` | Yes |
 | 26 definition files that the tests compare the code with | `reports/phase_7_data/` and `reports/phase_8_data/` | Yes |
+| The settings of the AI Brandon plays now. Copied on January 1, 2027, for step 1 | `reports/phase15/phase15_search_handoff_v1.json` | Yes |
 
 If the code asks for an old file that isn't here, it is in `phases_1_to_18/` at the same place. Copy it over. Don't move it, because that folder is closed.
 

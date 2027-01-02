@@ -64,10 +64,11 @@ def rules_from_record(record: ReplayRecord) -> RulesConfig:
     """Rebuild the exact rules configuration a record was played under.
 
     The record stores only the rules identity; the two repetition-rule flags
-    follow from it (`stratego_project_v2` has both on, v1 neither).
+    follow from it (`stratego_project_v2` has both on, v1 neither). Which notes
+    the game had follows from its observation version.
     """
     repetition = repetition_rules_enabled_for(record.rules_version)
-    return RulesConfig(
+    rules = RulesConfig(
         rules_version=record.rules_version,
         first_player=PLAYER_BY_NAME[record.first_player],
         battleless_move_limit=record.battleless_move_limit,
@@ -75,7 +76,13 @@ def rules_from_record(record: ReplayRecord) -> RulesConfig:
         two_square_rule_enabled=repetition,
         continuous_chasing_rule_enabled=repetition,
         context=record.rules_context,
+        old_notes=repetition and record.observation_version == OBSERVATION_VERSION,
     )
+    if record.observation_version != rules.observation_version:
+        raise ValueError(
+            f"a game under {record.rules_version} can't have {record.observation_version!r} inputs"
+        )
+    return rules
 
 
 def terminal_result_label(state: GameState) -> str:
@@ -97,7 +104,7 @@ def build_replay_record(
     return ReplayRecord(
         replay_version=REPLAY_VERSION,
         rules_version=state.rules.rules_version,
-        observation_version=OBSERVATION_VERSION,
+        observation_version=state.rules.observation_version,
         event_schema_version=EVENT_SCHEMA_VERSION,
         game_id=state.game_id,
         red_setup=serialize_setup(red_setup),

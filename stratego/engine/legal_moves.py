@@ -160,7 +160,9 @@ def legal_action_mask(state: GameState, actions: "list[int] | None" = None) -> n
     return mask
 
 
-def adjacent_attack_opportunities(state: GameState, player: int) -> dict[int, list[int]]:
+def adjacent_attack_opportunities(
+    state: GameState, player: int, every_piece: bool = False
+) -> dict[int, list[int]]:
     """Legal adjacent attacks available to each of `player`'s pieces.
 
     Returns `piece_id -> [target_piece_id, ...]` ordered by the target's absolute
@@ -169,15 +171,19 @@ def adjacent_attack_opportunities(state: GameState, player: int) -> dict[int, li
     because `06_observation_v2_127ch.md` section 10.3 defines the declined-attack
     opportunity in terms of orthogonal adjacency.
 
-    No hidden piece type is inspected: adjacency and ownership are public facts,
-    and an attack is legal regardless of what the defender turns out to be.
+    The defender's type is never inspected: an attack is legal whatever it turns
+    out to be. The attacker's is, because bombs and flags can't attack. Anything
+    shown to the opponent must not depend on that, so `every_piece=True` lists
+    bombs and flags too, as if they could. That is all a person at the board knows.
     """
     board = state.board
     pieces = state.pieces
     opportunities: dict[int, list[int]] = {}
 
     for record in state.pieces_of(player):
-        if not record.alive or record.true_type in IMMOVABLE_TYPES:
+        if not record.alive:
+            continue
+        if record.true_type in IMMOVABLE_TYPES and not every_piece:
             continue
         targets: list[int] = []
         for destination in NEIGHBOURS[record.current_square]:

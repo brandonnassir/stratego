@@ -64,7 +64,6 @@ from typing import Any
 from ..engine.constants import (
     BLUE,
     EVENT_SCHEMA_VERSION,
-    OBSERVATION_VERSION,
     PLAYER_NAMES,
     RED,
     REPLAY_VERSION,
@@ -481,7 +480,7 @@ class MatchResult:
         return ReplayRecord(
             replay_version=REPLAY_VERSION,
             rules_version=config.rules_version,
-            observation_version=OBSERVATION_VERSION,
+            observation_version=config.observation_version,
             event_schema_version=EVENT_SCHEMA_VERSION,
             game_id=self.match_id,
             red_setup=self.red_setup,
@@ -810,8 +809,11 @@ def _build_result(
 
 
 def _rules_payload(rules: RulesConfig) -> dict:
-    """RulesConfig as a plain dict, in a fixed key order."""
-    return {
+    """RulesConfig as a plain dict, in a fixed key order.
+
+    `old_notes` is only written when it is on, so older payloads are unchanged.
+    """
+    payload = {
         "rules_version": rules.rules_version,
         "board_geometry_version": rules.board_geometry_version,
         "first_player": rules.first_player,
@@ -821,6 +823,9 @@ def _rules_payload(rules: RulesConfig) -> dict:
         "continuous_chasing_rule_enabled": rules.continuous_chasing_rule_enabled,
         "context": rules.context,
     }
+    if rules.old_notes:
+        payload["old_notes"] = True
+    return payload
 
 
 # ---------------------------------------------------------------------------

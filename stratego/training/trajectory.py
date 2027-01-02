@@ -1082,7 +1082,7 @@ class GameTrajectoryBuilder:
             generation=self.generation,
             trajectory_version=TRAJECTORY_VERSION,
             rules_version=self.rules.rules_version,
-            observation_version=OBSERVATION_VERSION,
+            observation_version=self.rules.observation_version,
             implementation_version=IMPLEMENTATION_VERSION,
             red_setup=tuple(self.red_setup),
             blue_setup=tuple(self.blue_setup),
